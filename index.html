@@ -2461,7 +2461,15 @@
   .ad-mcard .ad-aitoggle input { accent-color:#f2c6d0; margin-top:3px; }
   .ad-mcard .ad-aitoggle span { display:block; color:#d9c4c6; font-size:12px; margin-top:2px; }
   .ad-claude { color:#f2c6d0 !important; }
-  .ad-claude.on { color:#C3D7B2 !important; }
+  .ad-cdot { align-self:flex-end; margin:10px 4px -8px 0; width:22px; height:22px; padding:0; border:none; border-radius:50%; background:none; color:#f2c6d0; font-size:12px; line-height:22px; opacity:.28; cursor:pointer; transition:opacity .2s; }
+  .ad-cdot.solo { margin-top:auto; }
+  .ad-ref { display:inline; min-width:2ch; border-bottom:1px dashed transparent; }
+  .ad-ref:hover, .ad-ref:focus { border-bottom-color:currentColor; outline:none; }
+  .ad-sortai { width:30px; height:30px; padding:0; border-radius:50%; border:1px solid #ecd9dd; background:#fff; color:#A2122A; font-size:13px; line-height:28px; cursor:pointer; opacity:.55; transition:opacity .2s, background .2s; }
+  .ad-sortai:hover, .ad-sortai:focus-visible { opacity:1; background:#fcf2f5; }
+  .ad-sortai.busy { opacity:1; animation:adPulse 1s ease-in-out infinite; cursor:wait; }
+  @keyframes adPulse { 50% { transform:scale(1.15); background:#f2c6d0; } }
+  .ad-cdot:hover, .ad-cdot:focus-visible { opacity:1; }
   .ad-pill:disabled { opacity:.6; cursor:wait; }
 
   /* copyright */
@@ -2815,6 +2823,7 @@
   /* ---------- data ---------- */
   function newMap(center) { return { nodes:[{ id:uid(), x:0, y:0, t:center || 'Central idea', c:'dark', root:true }], edges:[], view:null }; }
   function newSection(title) { return { id:uid(), title, asks:[], sub:{ text:'', imgs:[], links:[] }, rec:'', map:newMap(title) }; }
+  const refName = a => ((a && a.ref) || '').trim() || 'WMHQ Member';
   function newAudit(member, title, tpl, P) {
     const T = TEMPLATES[tpl] || TEMPLATES.content;
     const a = { id:uid(), title:title || '', member:member || '', type:T.label, created:Date.now(), updated:Date.now(), page:'home',
@@ -2835,7 +2844,7 @@
     const h = a.home;
     if (!h.asked) h.asked = { text:'', imgs:[], links:[] };
     h.asked.links = h.asked.links || []; h.asked.imgs = h.asked.imgs || [];
-    if (h.notes == null) { const g = h.glance || {}; h.notes = [h.analysis, g.business && 'Business & offer: ' + escH(g.business), g.goal && 'Her goal: ' + escH(g.goal), g.focus && 'Audit focus: ' + escH(g.focus)].filter(Boolean).join('\n'); }
+    if (h.notes == null) { const g = h.glance || {}; h.notes = [h.analysis, g.business && 'Business & offer: ' + escH(g.business), g.goal && 'Goal: ' + escH(g.goal), g.focus && 'Audit focus: ' + escH(g.focus)].filter(Boolean).join('\n'); }
     a.sections.forEach(s => { s.sub.links = s.sub.links || []; s.sub.imgs = s.sub.imgs || []; });
   });
   const A = () => S.audits[S.cur];
@@ -2950,7 +2959,7 @@
     holder.links = holder.links || [];
     const w = el('div', 'ad-links');
     const list = el('div', 'ad-linklist');
-    const add = el('div', 'ad-linkadd ad-edit', '<input class="ad-lin" placeholder="Paste a link she shared\u2026"><input class="ad-lin lbl" placeholder="Label (optional)"><button class="ad-ghost">+ Add link</button>');
+    const add = el('div', 'ad-linkadd ad-edit', '<input class="ad-lin" placeholder="Paste a link they shared\u2026"><input class="ad-lin lbl" placeholder="Label (optional)"><button class="ad-ghost">+ Add link</button>');
     const [uIn, lIn] = add.querySelectorAll('input');
     w.draw = () => {
       list.innerHTML = '';
@@ -2981,7 +2990,7 @@
     const lab = el('label', 'ad-ghost', '+ Add screenshots<input type="file" accept="image/*" multiple hidden>');
     lab.querySelector('input').addEventListener('change', e => { addImgs(holder, [...e.target.files], imgs); e.target.value = ''; });
     acts.append(lab, el('span', 'ad-hint', 'Tip: copy a screenshot and press \u2318/Ctrl + V anywhere on this page, or drop images here.'));
-    if (opts && opts.sortAI) { const sb = el('button', 'ad-pill', '\u2726 Sort with Claude'); sb.title = 'Claude reads her request and screenshots and adds her questions to the right sections'; sb.onclick = () => sortWithClaude(holder, sb); acts.prepend(sb); }
+    if (opts && opts.sortAI) { const sb = el('button', 'ad-sortai', '\u2726'); sb.title = 'Sort with Claude: reads the request and screenshots and adds the questions to the right sections'; sb.setAttribute('aria-label', 'Sort with Claude'); sb.onclick = () => sortWithClaude(holder, sb); acts.prepend(sb); }
     box.append(st, imgs, acts, links);
     ['dragenter', 'dragover'].forEach(t => box.addEventListener(t, e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); box.classList.add('dropping'); } }));
     box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('dropping'); });
@@ -3003,8 +3012,9 @@
         + '<button class="ad-export" data-v="export" title="Preview the audit as pages, then save it as a PDF">\u21e9 Export audit \u00b7 PDF</button>'
 ;
     }
-    h += '<div class="ad-rule"></div><button class="ad-link ad-claude' + (getKey() ? ' on' : '') + '" data-v="claude" title="Smart autofill: Claude reads her submissions and fills in the audit">' + (getKey() ? '\u2726 Claude connected' : '\u2726 Connect Claude') + '</button><button class="ad-link" data-v="close">\u2190 Call dashboard</button><button class="ad-link" data-v="board">WMHQ Audits board \u2197</button>';
+    h += '<div class="ad-rule"></div>' + (getKey() ? '' : '<button class="ad-link ad-claude" data-v="claude" title="Smart autofill: Claude reads member submissions and fills in the audit">\u2726 Connect Claude</button>') + '<button class="ad-link" data-v="close">\u2190 Call dashboard</button><button class="ad-link" data-v="board">WMHQ Audits board \u2197</button>';
     if (a) h += '<div class="ad-member"><div class="nm">' + escH(a.member || 'Member name') + '</div><div class="mt">' + escH(a.type || 'Audit') + ' \u00b7 started ' + fmtD(a.created) + '</div></div>';
+    if (getKey()) h += '<button class="ad-cdot' + (a ? '' : ' solo') + '" data-v="claude" title="Claude connected \u00b7 click to manage" aria-label="Claude connected">\u2726</button>';
     side.innerHTML = h;
   }
   let dragSec = null;
@@ -3066,7 +3076,7 @@
     const g = el('div', 'ad-greet');
     if (!a) { g.innerHTML = 'WMHQ AUDIT <span class="nm">dashboard.</span>'; h.appendChild(g); setTimeout(() => setStatus(lastStatus)); return h; }
     g.appendChild(document.createTextNode('YOUR AUDIT, '));
-    heroName = field('span', 'nm', a.member, 'her name', v => { a.member = v; refreshNames(); }, { single:true });
+    heroName = field('span', 'nm', a.member, 'member name', v => { a.member = v; refreshNames(); }, { single:true });
     g.appendChild(heroName);
     h.appendChild(g);
     const sub = el('div', 'ad-sub', '<span class="y"></span><span class="k">Audit</span>');
@@ -3090,8 +3100,8 @@
 
   function homePage(body) {
     const a = A();
-    const c1 = card('WHAT SHE <em>asked.</em>', 'Screenshot or paste what she sent through the membership, and add any links she shared.');
-    c1.appendChild(submissionBox(a.home.asked, 'Her request', 'Paste what she asked for in the membership here\u2026', { sortAI:true }));
+    const c1 = card('AUDIT QUESTION <em>overview.</em>', 'Screenshot or paste what the member sent through the membership, and add any links they shared.');
+    c1.appendChild(submissionBox(a.home.asked, 'Member request', 'Paste what the member asked for in the membership here\u2026', { sortAI:true }));
     body.appendChild(c1);
 
     const c2 = card('MY <em>notes.</em>', 'Your first read and anything you want to remember before going section by section.');
@@ -3114,7 +3124,7 @@
     const addp = el('button', 'ad-ghost ad-edit', '+ Add priority'); addp.onclick = () => { const p = { id:uid(), t:'' }; a.home.priorities.push(p); drawP(p.id); save(); };
     c3.appendChild(addp); body.appendChild(c3);
 
-    const c4 = card('AUDIT <em>sections.</em>', 'Each part of the audit has her questions, your answers, a map and your recommendation.', { save:false });
+    const c4 = card('AUDIT <em>sections.</em>', 'Each part of the audit has the member\u2019s questions, your answers, a map and your recommendation.', { save:false });
     const sg = el('div', 'ad-grid3');
     a.sections.forEach((s, i) => {
       const p = prog(s);
@@ -3144,7 +3154,7 @@
     body.appendChild(c1);
 
     const c2 = card('ASK JP <em>audit.</em>');
-    c2.appendChild(submissionBox(s.sub, 'What she sent', 'Paste her answers or notes for this section here\u2026'));
+    c2.appendChild(submissionBox(s.sub, 'What they sent', 'Paste their answers or notes for this section here\u2026'));
     body.appendChild(c2);
 
     const c3 = card('WMHQ MIND <em>mapping.</em>', 'Think it through visually. Tab adds a branch, Enter adds a sibling, and Tidy up snaps it all into place.');
@@ -3187,16 +3197,17 @@
   /* ---------- what she needs from you ---------- */
   function asksBlock(sec) {
     const box = el('div', 'ad-inner ad-askbox');
-    const head = el('div', 'ad-askhead', '<div class="ad-askt">What she needs from you</div><div class="ad-askc"></div>');
+    const head = el('div', 'ad-askhead', '<div class="ad-askt">What <span class="ad-refslot"></span> needs from you</div><div class="ad-askc"></div>');
+    head.querySelector('.ad-refslot').replaceWith(field('span', 'ad-ref', refName(A()), 'WMHQ Member', v => { A().ref = v.trim(); save(); }, { single:true }));
     const list = el('div', 'ad-asks');
     const foot = el('div', 'ad-askfoot ad-edit');
     const addB = el('button', 'ad-ghost', '+ Add question'), pasteB = el('button', 'ad-ghost', 'Paste a list');
-    foot.append(addB, pasteB, el('span', 'ad-hint', 'Paste her whole list in one go and each line becomes a question.'));
+    foot.append(addB, pasteB, el('span', 'ad-hint', 'Paste the whole list in one go and each line becomes a question.'));
     box.append(head, list, foot);
     const cnt = () => { const p = prog(sec); head.querySelector('.ad-askc').textContent = p.n ? p.d + ' of ' + p.n + ' answered' : 'No questions yet'; };
     const draw = focusId => {
       list.innerHTML = '';
-      if (!sec.asks.length) list.appendChild(el('div', 'ad-empty', 'Add the questions she sent in, or paste her whole list.'));
+      if (!sec.asks.length) list.appendChild(el('div', 'ad-empty', 'Add the questions they sent in, or paste the whole list.'));
       sec.asks.forEach((a, i) => list.appendChild(row(a, i, focusId)));
       cnt();
     };
@@ -3205,7 +3216,7 @@
       const h = el('div', 'ad-ask-h');
       const tick = el('button', 'ad-tick', TICK); tick.title = 'Tick off as answered';
       const num = el('span', 'ad-num', pad(i + 1));
-      const txt = field('div', 'ad-ask-txt', a.text, 'Type her question\u2026', v => a.text = v, { rich:true });
+      const txt = field('div', 'ad-ask-txt', a.text, 'Type the question\u2026', v => a.text = v, { rich:true });
       const chip = el('span', 'ad-chip'), chev = el('span', 'ad-chev', CHEV);
       const body = el('div', 'ad-ask-b');
       const ans = field('div', 'ad-ans', a.answer, 'Type your answer\u2026 (select text to bold it)', v => { a.answer = v; chipUpd(); }, { rich:true });
@@ -3238,7 +3249,7 @@
       .map(t => escH(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'));
   }
   function pasteList(sec, done) {
-    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste her <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If her questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position\u2026&#10;- Decide whether \u201chigh performer\u201d is useful language\u2026"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
+    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste the <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If the questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position\u2026&#10;- Decide whether \u201chigh performer\u201d is useful language\u2026"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
       const ta = m.querySelector('textarea'), c = m.querySelector('[data-c]'), goB = m.querySelector('[data-a=go]');
       const upd = () => { const n = parseList(ta.value).length; c.textContent = n ? n + ' question' + (n === 1 ? '' : 's') + ' found' : ''; goB.textContent = n ? 'Add ' + n + ' question' + (n === 1 ? '' : 's') : 'Add questions'; };
       ta.addEventListener('input', upd);
@@ -3354,26 +3365,26 @@
     properties:{
       member_name:{ type:'string', description:'The member\'s name as written in the submission, or an empty string if it is not there.' },
       audit_type:{ type:'string', description:'Short label for the kind of audit, e.g. "Content audit" or "Business audit".' },
-      summary:{ type:'string', description:'Two or three plain sentences on what she is asking for overall, in neutral words.' },
+      summary:{ type:'string', description:'Two or three plain sentences on what the member is asking for overall, in neutral words.' },
       links:{ type:'array', items:{ type:'object', additionalProperties:false, required:['url', 'label'], properties:{ url:{ type:'string' }, label:{ type:'string', description:'What the link is, e.g. "Instagram" or "Sales page". Empty if unclear.' } } } },
       sections:{ type:'array', items:{ type:'object', additionalProperties:false, required:['title', 'questions', 'context'], properties:{
         title:{ type:'string' },
-        questions:{ type:'array', items:{ type:'string' }, description:'Each distinct thing she wants answered, reviewed or decided, one per item, in her own words.' },
-        context:{ type:'string', description:'The details she gave that belong to this section (her answers, numbers, examples, what she has tried), in her own words. Empty if none.' }
+        questions:{ type:'array', items:{ type:'string' }, description:'Each distinct thing the member wants answered, reviewed or decided, one per item, in their own words.' },
+        context:{ type:'string', description:'The details the member gave that belong to this section (their answers, numbers, examples, what they have tried), in their own words. Empty if none.' }
       } } }
     }
   };
   const EXTRACT_SYSTEM = 'You help Jessica Pinili (JP), who runs Woman Mastery HQ, prepare long-form audits for her members. '
-    + 'A member has sent in an audit request: pasted text, screenshots of a membership form, or both. Organise everything she sent into the audit so nothing is lost.\n\n'
-    + 'Sections: use the template section names you are given wherever her material fits them, spelled exactly as given. Add a new, short section only for a topic that fits none of them. Leave out sections that end up with no questions and no context.\n'
-    + 'Questions: list every distinct thing she wants JP to answer, review or decide, one per item, in her own words. Fix obvious typos only. Rephrase a form field or statement into a question only when needed to make the ask clear. Do not invent asks and do not answer them.\n'
-    + 'Context: under each section, keep the details she gave that relate to it (answers to form questions, numbers, examples, what she has tried), in her own words.\n'
-    + 'Links: every URL or social handle she included, with a short label. Read text in screenshots as carefully as typed text.';
+    + 'A member has sent in an audit request: pasted text, screenshots of a membership form, or both. Organise everything the member sent into the audit so nothing is lost.\n\n'
+    + 'Sections: use the template section names you are given wherever their material fits them, spelled exactly as given. Add a new, short section only for a topic that fits none of them. Leave out sections that end up with no questions and no context.\n'
+    + 'Questions: list every distinct thing the member wants JP to answer, review or decide, one per item, in their own words. Fix obvious typos only. Rephrase a form field or statement into a question only when needed to make the ask clear. Do not invent asks and do not answer them.\n'
+    + 'Context: under each section, keep the details the member gave that relate to it (answers to form questions, numbers, examples, what they have tried), in their own words.\n'
+    + 'Links: every URL or social handle the member included, with a short label. Read text in screenshots as carefully as typed text.';
   async function claudeExtract(text, images, sectionNames) {
     const { client, Anthropic } = await claudeClient();
     const content = [];
     images.forEach(d => { const m = /^data:(image\/[a-z+.-]+);base64,(.+)$/i.exec(d || ''); if (m) content.push({ type:'image', source:{ type:'base64', media_type:m[1], data:m[2] } }); });
-    content.push({ type:'text', text:'Template sections: ' + (sectionNames.length ? sectionNames.join(' | ') : '(none - create sections that fit her material)') + '\n\n<submission>\n' + (text.trim() || '(Her submission is in the screenshots above.)') + '\n</submission>' });
+    content.push({ type:'text', text:'Template sections: ' + (sectionNames.length ? sectionNames.join(' | ') : '(none - create sections that fit their material)') + '\n\n<submission>\n' + (text.trim() || '(The submission is in the screenshots above.)') + '\n</submission>' });
     const base = { model:MODEL, max_tokens:32000, system:EXTRACT_SYSTEM, messages:[{ role:'user', content }], output_config:{ effort:'medium', format:{ type:'json_schema', schema:EXTRACT_SCHEMA } } };
     let msg;
     try {
@@ -3409,15 +3420,15 @@
   async function sortWithClaude(holder, btn) {
     if (!getKey()) { connectModal(() => sortWithClaude(holder, btn)); return; }
     const a = A(), text = plainOf(holder.text);
-    if (!text.trim() && !holder.imgs.length) { toast('Paste her request or add screenshots first'); return; }
-    btn.disabled = true; btn.textContent = '\u2726 Claude is reading\u2026';
+    if (!text.trim() && !holder.imgs.length) { toast('Paste the request or add screenshots first'); return; }
+    btn.disabled = true; btn.classList.add('busy'); toast('\u2726 Claude is reading her request\u2026');
     try {
       const imgs = (await Promise.all(holder.imgs.map(imgSrc))).filter(Boolean);
       const P = fromClaude(await claudeExtract(text, imgs, a.sections.map(s => s.title)), text);
       const r = mergeInto(a, P); saveNow(); renderAll(true);
       toast('\u2726 Added ' + r.added + ' question' + (r.added === 1 ? '' : 's') + (r.made ? ' and ' + r.made + ' new section' + (r.made === 1 ? '' : 's') : ''));
     } catch (e) {
-      btn.disabled = false; btn.textContent = '\u2726 Sort with Claude';
+      btn.disabled = false; btn.classList.remove('busy');
       modal('<div class="ad-eb">CLAUDE</div><h3>Could not <em>sort it.</em></h3><p class="ad-mnote" style="margin:0 0 18px">' + escH(e.message) + '</p><div class="ad-mrow"><button class="ad-pill" data-a="x">OK</button></div>', (m, c) => { m.querySelector('[data-a=x]').onclick = c; });
     }
   }
@@ -3426,7 +3437,7 @@
   function connectModal(after) {
     const has = !!getKey();
     modal('<div class="ad-eb">SMART AUTOFILL</div><h3>Connect <em>Claude.</em></h3>'
-      + '<p class="ad-mnote" style="margin:0 0 14px">With Claude connected, New audit and \u201cSort with Claude\u201d read her pasted text and screenshots and fill in her name, the sections, her questions and her links for you.</p>'
+      + '<p class="ad-mnote" style="margin:0 0 14px">With Claude connected, New audit and the \u2726 button on Home read the pasted text and screenshots and fill in the member\u2019s name, the sections, the questions and the links for you.</p>'
       + '<p class="ad-mnote" style="margin:0 0 16px">Paste a Claude API key from the Claude Console (platform.claude.com, API keys). It is saved only in this browser, never in the dashboard file, so you add it once on each computer you use.</p>'
       + '<label>Claude API key<input class="ad-in" data-f="key" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? 'A key is saved. Paste a new one to replace it.' : 'sk-ant-\u2026') + '"></label>'
       + '<div class="ad-cmsg ad-mnote" style="margin:-4px 0 14px"></div>'
@@ -3528,12 +3539,13 @@
     const connected = !!getKey();
     modal('<div class="ad-eb">NEW AUDIT \u00b7 ' + (S.audits.length + 1) + ' OF ' + MAX + '</div><h3>Start a new <em>audit.</em></h3>'
       + '<label>Member name<input class="ad-in" data-f="member" placeholder="e.g. Nikki"></label>'
+      + '<label>Refer to them on screen as <span>(e.g. \u201cWhat WMHQ Member needs from you\u201d)</span><input class="ad-in" data-f="ref" placeholder="WMHQ Member"></label>'
       + '<label>Audit name <span>(optional)</span><input class="ad-in" data-f="title" placeholder="e.g. Nikki \u00b7 Content audit, December"></label>'
-      + '<label>Paste any context <span>(optional): her submission, questions, notes, links. You can paste screenshots here too.</span><textarea class="ad-ta ctx" data-f="ctx" placeholder="Paste what she sent in, or paste screenshots of her membership form."></textarea></label>'
+      + '<label>Paste any context <span>(optional): the member\u2019s submission, questions, notes, links. You can paste screenshots here too.</span><textarea class="ad-ta ctx" data-f="ctx" placeholder="Paste what the member sent in, or paste screenshots of their membership form."></textarea></label>'
       + '<div class="ad-cimgs"></div>'
       + '<div class="ad-aibar">' + (connected
-          ? '<label class="ad-aitoggle"><input type="checkbox" data-f="ai" checked> <b>\u2726 Sort it with Claude</b> <span>Claude reads your paste and screenshots and fills in her name, sections, questions and links.</span></label>'
-          : '<span><b>\u2726 Smart autofill:</b> connect Claude and it will read her text and screenshots and fill everything in for you.</span><button class="ad-ghost" data-a="connect">Connect Claude</button>')
+          ? '<label class="ad-aitoggle"><input type="checkbox" data-f="ai" checked> <b>\u2726 Sort it with Claude</b> <span>Claude reads your paste and screenshots and fills in the member\u2019s name, sections, questions and links.</span></label>'
+          : '<span><b>\u2726 Smart autofill:</b> connect Claude and it will read the text and screenshots and fill everything in for you.</span><button class="ad-ghost" data-a="connect">Connect Claude</button>')
       + '</div>'
       + '<div class="ad-preview" hidden></div>'
       + '<div class="ad-mlab">Start from</div><div class="ad-tpls">'
@@ -3560,11 +3572,11 @@
         if (!nameTyped) mem.value = (P && P.member) || '';
         pv.hidden = false;
         if (useAI()) {
-          pv.innerHTML = '<div class="ad-eb">\u2726 CLAUDE WILL SORT THIS</div><div class="pv-sum">When you click Create, Claude reads ' + [raw ? 'your pasted text' : '', imgs.length ? imgs.length + ' screenshot' + (imgs.length === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') + ' and fills in her name, the sections, her questions, her details under ASK JP audit, and her links. It uses the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections where they fit. Everything you paste is also kept on Home.</div>';
+          pv.innerHTML = '<div class="ad-eb">\u2726 CLAUDE WILL SORT THIS</div><div class="pv-sum">When you click Create, Claude reads ' + [raw ? 'your pasted text' : '', imgs.length ? imgs.length + ' screenshot' + (imgs.length === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') + ' and fills in the member\u2019s name, the sections, the questions, their details under ASK JP audit, and their links. It uses the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections where they fit. Everything you paste is also kept on Home.</div>';
           return;
         }
-        if (!P) { pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">Your screenshots will be saved under \u201cWhat she asked\u201d on Home. Connect Claude to have them read and sorted into sections automatically.</div>'; return; }
-        const how = P.mode === 'headings' ? 'Sections made from the headings in your paste.' : P.mode === 'routed' ? 'Her questions are sorted into the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections by topic.' : 'No questions found, so your paste goes into \u201cWhat she asked\u201d on Home and the sections start empty.';
+        if (!P) { pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">Your screenshots will be saved under \u201cAudit question overview\u201d on Home. Connect Claude to have them read and sorted into sections automatically.</div>'; return; }
+        const how = P.mode === 'headings' ? 'Sections made from the headings in your paste.' : P.mode === 'routed' ? 'The questions are sorted into the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections by topic.' : 'No questions found, so your paste goes into \u201cAudit question overview\u201d on Home and the sections start empty.';
         pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">' + (P.member ? 'Member: <b>' + escH(P.member) + '</b> \u00b7 ' : '') + P.qCount + ' question' + (P.qCount === 1 ? '' : 's') + ' \u00b7 ' + P.links.length + ' link' + (P.links.length === 1 ? '' : 's') + (tplPicked ? '' : ' \u00b7 looks like a <b>' + TEMPLATES[tpl].label.toLowerCase() + '</b>') + '<br>' + how + ' Everything you paste is also kept on Home.</div>'
           + (P.sections ? '<ul>' + P.sections.map(s => '<li><b>' + escH(s.title) + '</b><span>' + s.asks.length + ' question' + (s.asks.length === 1 ? '' : 's') + '</span></li>').join('') + '</ul>' : '');
       };
@@ -3589,6 +3601,7 @@
         const a = newAudit(nameTyped ? mem.value.trim() : ((use && use.member) || mem.value.trim()), m.querySelector('[data-f=title]').value.trim(), tpl, use);
         if (use && use.ai) { if (use.type) a.type = use.type; if (use.summary) a.home.notes = '<strong>Summary</strong>\n' + escH(use.summary); a.home.asked.links = use.links.map(L => ({ id:uid(), url:L.url, label:L.label })); }
         for (const d of imgs) a.home.asked.imgs.push(await storeData(d));
+        a.ref = m.querySelector('[data-f=ref]').value.trim();
         S.audits.push(a); S.cur = S.audits.length - 1; saveNow(); busy = false; close(); renderAll();
         const q = use ? use.qCount : 0;
         toast(use && use.ai ? '\u2726 Claude filled in ' + q + ' question' + (q === 1 ? '' : 's') + (use.sections ? ' across ' + use.sections.length + ' sections' : '') : q ? 'Audit created with ' + q + ' questions filled in' : 'Audit created');
@@ -3664,7 +3677,7 @@
     /* Home */
     const hp = page(1, 'HOME');
     hp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">YOUR AUDIT, <em>' + escH(a.member || 'you') + '.</em></div><div class="ad-pmeta">' + escH(a.type || 'Audit') + ' \u00b7 ' + new Date(a.created).toLocaleDateString('en-AU', { day:'numeric', month:'long', year:'numeric' }) + '</div>');
-    add(hp, sentBlock('WHAT YOU <em>asked.</em>', a.home.asked));
+    add(hp, sentBlock('AUDIT QUESTION <em>overview.</em>', a.home.asked));
     if (has(a.home.notes)) add(hp, block('MY <em>notes.</em>', text(a.home.notes)));
     const pris = a.home.priorities.filter(p => has(p.t));
     if (pris.length) add(hp, block('TOP <em>priorities.</em>', pris.map((p, i) => '<div class="ad-ppri"><span class="n">' + (i + 1) + '.</span><div class="ad-ptext">' + p.t + '</div></div>').join('')));
