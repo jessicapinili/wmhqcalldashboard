@@ -2558,7 +2558,20 @@
   .ad-nav.on { background:#f2c6d0; color:#36060b; font-weight:600; }
   .ad-nav .lb { flex:1; min-width:0; line-height:1.45; }
   .ad-nav .pg { font-size:9px; letter-spacing:1px; opacity:.75; }
-  .ad-nav.dragover { box-shadow:inset 0 2px 0 #f2c6d0; }
+  .ad-nav.sec { position:relative; }
+  .ad-grip { flex-shrink:0; width:18px; text-align:center; font-size:13px; line-height:1; opacity:.35; cursor:grab; touch-action:none; user-select:none; transition:opacity .15s; }
+  .ad-grip:hover { opacity:1; }
+  .ad-seccard { position:relative; }
+  .ad-seccard .ad-grip { position:absolute; top:12px; right:12px; width:26px; height:26px; line-height:26px; border-radius:8px; font-size:15px; color:#A2122A; }
+  .ad-seccard .ad-grip:hover { background:#fcf2f5; }
+  .ad-dragging { opacity:.35; }
+  .ad-dragghost { position:fixed; z-index:9999; pointer-events:none; opacity:.95; box-shadow:0 14px 34px rgba(39,7,7,.28); transform:rotate(-1deg); margin:0 !important; box-sizing:border-box; }
+  .ad-nav.ad-dragghost { background:#4a0d14; color:#fff; }
+  .ad-seccard.ad-dragghost { background:#fff; border-radius:18px; }
+  .ad-nav.drop-before { box-shadow:inset 0 3px 0 #f2c6d0; }
+  .ad-nav.drop-after { box-shadow:inset 0 -3px 0 #f2c6d0; }
+  .ad-seccard.drop-before { box-shadow:-4px 0 0 #A2122A; }
+  .ad-seccard.drop-after { box-shadow:4px 0 0 #A2122A; }
   .ad-nav input { width:100%; font-family:var(--mono); font-size:11px; letter-spacing:1px; padding:4px 6px; border-radius:6px; border:1px solid #f2c6d0; background:#fff; color:#36060b; }
   .ad-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; background:rgba(255,255,255,.25); }
   .ad-dot.part { background:#F9D8BC; } .ad-dot.done { background:#C3D7B2; } .ad-dot.home { background:#F2C6D0; }
@@ -2626,6 +2639,8 @@
   .ad-bubble.show { display:flex; }
   .ad-bubble button { min-width:30px; height:30px; border-radius:100px; border:none; background:none; color:#fff; cursor:pointer; font-size:13px; padding:0 9px; }
   .ad-bubble button:hover { background:rgba(255,255,255,.14); }
+  .ad-bubble .ad-hl { background:rgba(255,221,87,.75); color:#36060b; padding:0 4px; border-radius:3px; font-weight:700; }
+  .ad-view mark, #adPrint mark { background:rgba(255,221,87,.45); color:inherit; padding:0 1px; border-radius:2px; }
 
   /* home */
   .ad-grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:24px; }
@@ -2705,6 +2720,8 @@
   .ad-mapedges { position:absolute; left:-20000px; top:-20000px; width:40000px; height:40000px; overflow:visible; pointer-events:none; }
   .ad-mapedges .hit { pointer-events:stroke; cursor:pointer; }
   .ad-node { position:absolute; transform:translate(-50%,-50%); width:max-content; max-width:260px; padding:11px 17px; border-radius:14px; background:#fff; border:1.5px solid #e6d2d6; box-shadow:0 4px 14px rgba(39,7,7,.06); font-size:15px; line-height:1.4; color:#2a1a1b; cursor:pointer; user-select:none; -webkit-user-select:none; text-align:center; }
+  .ad-node.note { max-width:330px; text-align:left; font-size:13.5px; line-height:1.5; }
+  .ad-node.note strong:first-child { display:inline-block; font-size:15px; line-height:1.35; margin-bottom:2px; }
   .ad-node.root { font-size:19px; font-weight:700; padding:16px 26px; border-radius:18px; }
   .ad-node.c-pink { background:#fbe1e7; border-color:#f2c6d0; }
   .ad-node.c-green { background:#e7f1e3; border-color:#c3d7b2; }
@@ -2803,7 +2820,27 @@
   const fmtD = t => new Date(t || Date.now()).toLocaleDateString('en-AU', { day:'numeric', month:'short' });
   const snapG = v => Math.round(v / GRID) * GRID;
   const plainOf = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return d.textContent || ''; };
-  const tidyHTML = h => ((typeof clean === 'function') ? clean(h || '') : escH(plainOf(h))).replace(/^\n+|\n+$/g, '');
+  function serAD(node) {
+    let out = '';
+    node.childNodes.forEach(n => {
+      if (n.nodeType === 3) { out += escH(n.nodeValue); return; }
+      if (n.nodeType !== 1) return;
+      const tag = n.tagName, st = n.style || {};
+      if (tag === 'BR') { out += '\n'; return; }
+      let inner = serAD(n);
+      if (tag === 'DIV' || tag === 'P' || tag === 'LI') { if (out && !out.endsWith('\n')) out += '\n'; out += inner; return; }
+      const bg = (st.backgroundColor || '').replace(/\s/g, '');
+      if (tag === 'MARK' || (bg && bg !== 'transparent' && bg !== 'rgba(0,0,0,0)' && bg !== 'initial' && bg !== 'inherit')) inner = '<mark>' + inner + '</mark>';
+      if (tag === 'B' || tag === 'STRONG' || st.fontWeight === 'bold' || +st.fontWeight >= 600) { out += '<strong>' + inner + '</strong>'; return; }
+      if (tag === 'I' || tag === 'EM' || st.fontStyle === 'italic') { out += '<em>' + inner + '</em>'; return; }
+      if (tag === 'U' || /underline/.test(st.textDecoration || st.textDecorationLine || '')) { out += '<u>' + inner + '</u>'; return; }
+      if (tag === 'S' || tag === 'STRIKE' || tag === 'DEL' || /line-through/.test(st.textDecoration || st.textDecorationLine || '')) { out += '<s>' + inner + '</s>'; return; }
+      if (tag === 'A') { const href = n.getAttribute('href') || ''; if (/^https?:\/\//i.test(href)) { out += '<a class="tlink" href="' + escH(href) + '" target="_blank" rel="noopener noreferrer">' + inner + '</a>'; return; } }
+      out += inner;
+    });
+    return out;
+  }
+  const tidyHTML = h => { const d = document.createElement('div'); d.innerHTML = h || ''; return serAD(d).replace(/<mark><\/mark>/g, '').replace(/^\n+|\n+$/g, ''); };
   const PLAIN = (() => { const d = document.createElement('div'); d.contentEditable = 'plaintext-only'; return d.contentEditable === 'plaintext-only' ? 'plaintext-only' : 'true'; })();
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
@@ -2824,6 +2861,8 @@
   function newMap(center) { return { nodes:[{ id:uid(), x:0, y:0, t:center || 'Central idea', c:'dark', root:true }], edges:[], view:null }; }
   function newSection(title) { return { id:uid(), title, asks:[], sub:{ text:'', imgs:[], links:[] }, rec:'', map:newMap(title) }; }
   const refName = a => ((a && a.ref) || '').trim() || 'WMHQ Member';
+  const refSpan = () => '<span class="ad-refname">' + escH(refName(A())) + '</span>';
+  function syncRef() { const n = refName(A()); document.querySelectorAll('.ad-view .ad-refname').forEach(x => x.textContent = n); document.querySelectorAll('.ad-view [data-refph]').forEach(x => x.dataset.ph = x.dataset.refph.replace('{n}', n)); }
   function newAudit(member, title, tpl, P) {
     const T = TEMPLATES[tpl] || TEMPLATES.content;
     const a = { id:uid(), title:title || '', member:member || '', type:T.label, created:Date.now(), updated:Date.now(), page:'home',
@@ -2913,13 +2952,28 @@
     return e;
   }
 
-  /* selection bubble for bold / italic / underline / strike / link */
-  const bub = el('div', 'ad-bubble', '<button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><i>I</i></button><button data-c="underline" title="Underline"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough"><s>S</s></button><button data-c="link" title="Link">Link</button>');
+  /* highlight: very light yellow; click again on highlighted words to remove it */
+  const HL = 'rgba(255, 221, 87, 0.45)';
+  function isHl(n, ed) { for (; n && n !== ed; n = n.parentNode) { if (n.nodeType === 1 && (n.tagName === 'MARK' || ((n.style && n.style.backgroundColor) || '').replace(/\s/g, '') === HL.replace(/\s/g, ''))) return n; } return null; }
+  function toggleHilite(ed) {
+    const s = getSelection(); if (!s.rangeCount) return;
+    const r = s.getRangeAt(0), on = isHl(r.startContainer, ed) || isHl(r.endContainer, ed);
+    if (on) {
+      const marks = [...ed.querySelectorAll('mark, span')].filter(m => (m.tagName === 'MARK' || isHl(m, ed) === m) && r.intersectsNode(m));
+      marks.forEach(m => { if (m.tagName === 'MARK') { m.replaceWith(...m.childNodes); } else m.style.backgroundColor = ''; });
+      return;
+    }
+    document.execCommand('styleWithCSS', false, true); document.execCommand('hiliteColor', false, HL); document.execCommand('styleWithCSS', false, false);
+  }
+
+  /* selection bubble for bold / italic / underline / strike / highlight / link */
+  const bub = el('div', 'ad-bubble', '<button data-c="bold" title="Bold"><b>B</b></button><button data-c="italic" title="Italic"><i>I</i></button><button data-c="underline" title="Underline"><u>U</u></button><button data-c="strikeThrough" title="Strikethrough"><s>S</s></button><button data-c="hilite" title="Highlight"><span class="ad-hl">H</span></button><button data-c="link" title="Link">Link</button>');
   view.appendChild(bub);
   bub.addEventListener('mousedown', e => e.preventDefault());
   bub.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !bub.ed) return;
     if (b.dataset.c === 'link') { const u = prompt('Paste the link'); if (!u) return; document.execCommand('createLink', false, /^https?:\/\//i.test(u) ? u : 'https://' + u); }
+    else if (b.dataset.c === 'hilite') toggleHilite(bub.ed);
     else document.execCommand(b.dataset.c);
     bub.ed.dispatchEvent(new Event('input'));
   });
@@ -3007,7 +3061,7 @@
     if (a) {
       h += '<button class="ad-nav' + (a.page === 'home' ? ' on' : '') + '" data-go="home"><span class="ad-dot home"></span><span class="lb">Home</span><span class="pg">Overview</span></button>'
         + '<div class="ad-label">AUDIT SECTIONS</div><div class="ad-secs">';
-      a.sections.forEach((s, i) => { const p = prog(s); h += '<button class="ad-nav sec' + (a.page === s.id ? ' on' : '') + '" data-go="' + s.id + '" data-i="' + i + '" draggable="' + (!present) + '" title="Double-click to rename \u00b7 drag to reorder"><span class="ad-dot ' + p.state + '"></span><span class="lb">' + escH(s.title || 'Untitled') + '</span><span class="pg">' + (p.n ? p.d + '/' + p.n : '') + '</span></button>'; });
+      a.sections.forEach((s, i) => { const p = prog(s); h += '<button class="ad-nav sec' + (a.page === s.id ? ' on' : '') + '" data-go="' + s.id + '" data-i="' + i + '" title="Double-click to rename"><span class="ad-dot ' + p.state + '"></span><span class="lb">' + escH(s.title || 'Untitled') + '</span><span class="pg">' + (p.n ? p.d + '/' + p.n : '') + '</span>' + (present ? '' : '<span class="ad-grip" title="Hold and drag to move this section">\u283f</span>') + '</button>'; });
       h += '</div><button class="ad-addsec ad-edit" data-v="addsec">+ Add section</button>'
         + '<button class="ad-export" data-v="export" title="Preview the audit as pages, then save it as a PDF">\u21e9 Export audit \u00b7 PDF</button>'
 ;
@@ -3017,14 +3071,41 @@
     if (getKey()) h += '<button class="ad-cdot' + (a ? '' : ' solo') + '" data-v="claude" title="Claude connected \u00b7 click to manage" aria-label="Claude connected">\u2726</button>';
     side.innerHTML = h;
   }
-  let dragSec = null;
-  side.addEventListener('dragstart', e => { const b = e.target.closest('.ad-nav.sec'); if (!b) return; dragSec = +b.dataset.i; e.dataTransfer.effectAllowed = 'move'; });
-  side.addEventListener('dragover', e => { const b = e.target.closest('.ad-nav.sec'); if (dragSec == null || !b) return; e.preventDefault(); side.querySelectorAll('.dragover').forEach(x => x.classList.remove('dragover')); b.classList.add('dragover'); });
-  side.addEventListener('drop', e => {
-    const b = e.target.closest('.ad-nav.sec'); if (dragSec == null || !b) return; e.preventDefault();
-    const to = +b.dataset.i, secs = A().sections; const [s] = secs.splice(dragSec, 1); secs.splice(to, 0, s); dragSec = null; save(); renderAll(true);
+  /* move sections only by holding the grip (top right of each section) */
+  function moveSection(from, to) {
+    const secs = A().sections; if (from === to || from < 0 || to < 0 || from >= secs.length || to > secs.length) return;
+    const [s] = secs.splice(from, 1); secs.splice(to > from ? to - 1 : to, 0, s); save(); renderAll(true); toast('Section moved');
+  }
+  let gripDrag = null, swallowClick = false;
+  document.addEventListener('pointerdown', e => {
+    const g = e.target.closest && e.target.closest('.ad-view .ad-grip'); if (!g || e.button !== 0) return;
+    const item = g.closest('[data-i]'); if (!item) return;
+    e.preventDefault(); e.stopPropagation();
+    const box = item.parentElement, horiz = box.classList.contains('ad-grid3');
+    const r = item.getBoundingClientRect(), ghost = item.cloneNode(true);
+    ghost.classList.add('ad-dragghost'); ghost.classList.remove('on', 'ad-dragging'); Object.assign(ghost.style, { width:r.width + 'px', height:r.height + 'px', left:r.left + 'px', top:r.top + 'px' });
+    document.body.appendChild(ghost); item.classList.add('ad-dragging');
+    gripDrag = { from:+item.dataset.i, item, box, horiz, ghost, dx:e.clientX - r.left, dy:e.clientY - r.top, to:null };
+  }, true);
+  document.addEventListener('pointermove', e => {
+    if (!gripDrag) return; const D = gripDrag;
+    D.ghost.style.left = (e.clientX - D.dx) + 'px'; D.ghost.style.top = (e.clientY - D.dy) + 'px';
+    D.box.querySelectorAll('.drop-before, .drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+    const items = [...D.box.querySelectorAll(':scope > [data-i]')]; let best = null, bd = 1e9;
+    items.forEach(it => { const q = it.getBoundingClientRect(), cx = q.left + q.width / 2, cy = q.top + q.height / 2, d = Math.hypot(e.clientX - cx, e.clientY - cy); if (d < bd) { bd = d; best = { it, q }; } });
+    if (!best) return;
+    const after = D.horiz ? e.clientX > best.q.left + best.q.width / 2 : e.clientY > best.q.top + best.q.height / 2;
+    best.it.classList.add(after ? 'drop-after' : 'drop-before'); D.to = +best.it.dataset.i + (after ? 1 : 0);
   });
-  side.addEventListener('dragend', () => { dragSec = null; side.querySelectorAll('.dragover').forEach(x => x.classList.remove('dragover')); });
+  const endGrip = () => {
+    if (!gripDrag) return; const D = gripDrag; gripDrag = null;
+    D.ghost.remove(); D.item.classList.remove('ad-dragging');
+    D.box.querySelectorAll('.drop-before, .drop-after').forEach(x => x.classList.remove('drop-before', 'drop-after'));
+    swallowClick = true; setTimeout(() => swallowClick = false, 0);
+    if (D.to != null) moveSection(D.from, D.to);
+  };
+  document.addEventListener('pointerup', endGrip); document.addEventListener('pointercancel', endGrip);
+  document.addEventListener('click', e => { if (swallowClick || (e.target.closest && e.target.closest('.ad-view .ad-grip'))) { e.stopPropagation(); e.preventDefault(); } }, true);
   side.addEventListener('dblclick', e => {
     const b = e.target.closest('.ad-nav.sec'); if (!b || present) return;
     const s = A().sections[+b.dataset.i], lb = b.querySelector('.lb');
@@ -3129,6 +3210,7 @@
     a.sections.forEach((s, i) => {
       const p = prog(s);
       const cd = el('div', 'ad-inner ad-seccard', '<div class="ad-eb">Section ' + pad(i + 1) + '</div><div class="t">' + escH(s.title) + '</div><div class="m">' + (p.n ? p.d + ' of ' + p.n + ' answered' : 'No questions yet') + '</div><div class="ad-bar"><i style="width:' + (p.n ? p.d / p.n * 100 : 0) + '%"></i></div><button class="ad-pill">Open section \u2192</button>');
+      cd.dataset.i = i; cd.appendChild(el('span', 'ad-grip ad-edit', '\u283f')).title = 'Hold and drag to move this section';
       cd.onclick = () => go(s.id); sg.appendChild(cd);
     });
     const add = el('button', 'ad-inner ad-seccard add ad-edit', '+ Add section'); add.onclick = addSection; sg.appendChild(add);
@@ -3154,7 +3236,7 @@
     body.appendChild(c1);
 
     const c2 = card('ASK JP <em>audit.</em>');
-    c2.appendChild(submissionBox(s.sub, 'What they sent', 'Paste their answers or notes for this section here\u2026'));
+    c2.appendChild(submissionBox(s.sub, 'What ' + refSpan() + ' sent', 'Paste their answers or notes for this section here\u2026'));
     body.appendChild(c2);
 
     const c3 = card('WMHQ MIND <em>mapping.</em>', 'Think it through visually. Tab adds a branch, Enter adds a sibling, and Tidy up snaps it all into place.');
@@ -3198,7 +3280,7 @@
   function asksBlock(sec) {
     const box = el('div', 'ad-inner ad-askbox');
     const head = el('div', 'ad-askhead', '<div class="ad-askt">What <span class="ad-refslot"></span> needs from you</div><div class="ad-askc"></div>');
-    head.querySelector('.ad-refslot').replaceWith(field('span', 'ad-ref', refName(A()), 'WMHQ Member', v => { A().ref = v.trim(); save(); }, { single:true }));
+    head.querySelector('.ad-refslot').replaceWith(field('span', 'ad-ref', refName(A()), 'WMHQ Member', v => { A().ref = v.trim(); save(); syncRef(); }, { single:true }));
     const list = el('div', 'ad-asks');
     const foot = el('div', 'ad-askfoot ad-edit');
     const addB = el('button', 'ad-ghost', '+ Add question'), pasteB = el('button', 'ad-ghost', 'Paste a list');
@@ -3207,7 +3289,7 @@
     const cnt = () => { const p = prog(sec); head.querySelector('.ad-askc').textContent = p.n ? p.d + ' of ' + p.n + ' answered' : 'No questions yet'; };
     const draw = focusId => {
       list.innerHTML = '';
-      if (!sec.asks.length) list.appendChild(el('div', 'ad-empty', 'Add the questions they sent in, or paste the whole list.'));
+      if (!sec.asks.length) list.appendChild(el('div', 'ad-empty', 'Add the questions ' + refSpan() + ' sent in, or paste the whole list.'));
       sec.asks.forEach((a, i) => list.appendChild(row(a, i, focusId)));
       cnt();
     };
@@ -3216,7 +3298,7 @@
       const h = el('div', 'ad-ask-h');
       const tick = el('button', 'ad-tick', TICK); tick.title = 'Tick off as answered';
       const num = el('span', 'ad-num', pad(i + 1));
-      const txt = field('div', 'ad-ask-txt', a.text, 'Type the question\u2026', v => a.text = v, { rich:true });
+      const txt = field('div', 'ad-ask-txt', a.text, 'Type ' + refName(A()) + '\u2019s question\u2026', v => a.text = v, { rich:true }); txt.dataset.refph = 'Type {n}\u2019s question\u2026';
       const chip = el('span', 'ad-chip'), chev = el('span', 'ad-chev', CHEV);
       const body = el('div', 'ad-ask-b');
       const ans = field('div', 'ad-ans', a.answer, 'Type your answer\u2026 (select text to bold it)', v => { a.answer = v; chipUpd(); }, { rich:true });
@@ -3227,7 +3309,17 @@
       h.onclick = e => { if (e.target.closest('.ad-rte,.ad-tick')) return; a.open = !a.open; r.classList.toggle('open', a.open); save(); if (a.open) setTimeout(() => ans.focus()); };
       const acts = el('div', 'ad-ask-acts ad-edit');
       const mark = el('button', 'ad-pill', a.done ? 'Mark not answered' : 'Mark answered \u2713'); mark.onclick = () => setDone(!a.done);
-      const toMap = el('button', 'ad-ghost', 'Add to map'); toMap.onclick = () => { const t = plainOf(a.text).trim(); if (curMap && t) { curMap.addIdea(t.length > 90 ? t.slice(0, 88) + '\u2026' : t); toast('Added to the map below'); } };
+      const toMap = el('button', 'ad-ghost', 'Add to map'); toMap.onclick = async () => {
+        const q = plainOf(a.text).trim(), ans = plainOf(a.answer || '').trim(); if (!curMap || !q || toMap.disabled) return;
+        let pts = ans ? condenseLocal(ans) : [], viaAI = false;
+        if (ans && getKey()) {
+          toMap.disabled = true; toMap.textContent = '\u2726 Adding\u2026';
+          try { const r = await claudeCondense(q, ans); if (r && r.length) { pts = r; viaAI = true; } } catch (e) { toast('Claude could not summarise this, so a short version was added'); }
+          toMap.disabled = false; toMap.textContent = 'Add to map';
+        }
+        const html = '<strong>' + escH(q) + '</strong>' + (pts.length ? '\n' + pts.map(x => '\u2022 ' + escH(x)).join('\n') : '');
+        if (curMap.addNote(q, html)) toast(ans ? (viaAI ? '\u2726 Added with a short summary of your answer' : 'Added with your answer') : 'Added to the map below');
+      };
       const up = el('button', 'ad-ghost', '\u2191'); up.title = 'Move up'; up.onclick = () => { if (i) { sec.asks.splice(i - 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
       const dn = el('button', 'ad-ghost', '\u2193'); dn.title = 'Move down'; dn.onclick = () => { if (i < sec.asks.length - 1) { sec.asks.splice(i + 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
       const del = el('button', 'ad-ghost', 'Delete');
@@ -3249,7 +3341,7 @@
       .map(t => escH(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'));
   }
   function pasteList(sec, done) {
-    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste the <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If the questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position\u2026&#10;- Decide whether \u201chigh performer\u201d is useful language\u2026"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
+    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste ' + refSpan() + '\u2019s <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If the questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position\u2026&#10;- Decide whether \u201chigh performer\u201d is useful language\u2026"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
       const ta = m.querySelector('textarea'), c = m.querySelector('[data-c]'), goB = m.querySelector('[data-a=go]');
       const upd = () => { const n = parseList(ta.value).length; c.textContent = n ? n + ' question' + (n === 1 ? '' : 's') + ' found' : ''; goB.textContent = n ? 'Add ' + n + ' question' + (n === 1 ? '' : 's') : 'Add questions'; };
       ta.addEventListener('input', upd);
@@ -3434,6 +3526,34 @@
   }
   async function storeData(dataUrl) { const id = uid(); try { await IDB.put(id, dataUrl); imgCache.set('idb:' + id, dataUrl); return 'idb:' + id; } catch (e) { return dataUrl; } }
 
+  /* shorten an answer for the mind map: without Claude, the first few lines, trimmed */
+  function condenseLocal(ans) {
+    const cut = (x, n) => x.length <= n ? x : x.slice(0, x.lastIndexOf(' ', n - 1) > n * .6 ? x.lastIndexOf(' ', n - 1) : n - 1).replace(/[\s,;:\u2013-]+$/, '') + '\u2026';
+    const lines = ans.split(/\n+/).map(x => x.replace(/^[\s\u2022\-*\u00b7\u25aa\u25e6]+/, '').trim()).filter(Boolean);
+    return lines.slice(0, 4).map(x => cut(x, 120));
+  }
+  async function claudeJSON(system, content, schema, effort, maxTokens) {
+    const { client, Anthropic } = await claudeClient();
+    const base = { model:MODEL, max_tokens:maxTokens, system, messages:[{ role:'user', content }], output_config:{ effort, format:{ type:'json_schema', schema } } };
+    let msg;
+    try { msg = await client.beta.messages.stream({ ...base, betas:['server-side-fallback-2026-07-01'], fallbacks:'default' }).finalMessage(); }
+    catch (e) {
+      if (e.status !== 400 || /credit/i.test(e.message || '')) throw new Error(claudeError(e, Anthropic));
+      try { msg = await client.messages.stream(base).finalMessage(); } catch (e2) { throw new Error(claudeError(e2, Anthropic)); }
+    }
+    if (msg.stop_reason === 'refusal') throw new Error('Claude could not process this.');
+    if (msg.stop_reason === 'max_tokens') throw new Error('The reply was too long.');
+    return JSON.parse(msg.content.filter(b => b.type === 'text').map(b => b.text).join(''));
+  }
+  async function claudeCondense(q, ans) {
+    const r = await claudeJSON(
+      'You turn a coach\'s written answer into short mind map notes. Write 2 to 4 points that capture the answer\'s key ideas, each under 15 words, keeping the coach\'s own wording and terms where you can. Add nothing that is not in the answer. No full stops at the end of points, no emojis.',
+      [{ type:'text', text:'<question>\n' + q + '\n</question>\n<answer>\n' + ans + '\n</answer>' }],
+      { type:'object', additionalProperties:false, required:['points'], properties:{ points:{ type:'array', items:{ type:'string' } } } },
+      'low', 4000);
+    return (r.points || []).map(x => String(x).trim()).filter(Boolean).slice(0, 5);
+  }
+
   function connectModal(after) {
     const has = !!getKey();
     modal('<div class="ad-eb">SMART AUTOFILL</div><h3>Connect <em>Claude.</em></h3>'
@@ -3539,7 +3659,6 @@
     const connected = !!getKey();
     modal('<div class="ad-eb">NEW AUDIT \u00b7 ' + (S.audits.length + 1) + ' OF ' + MAX + '</div><h3>Start a new <em>audit.</em></h3>'
       + '<label>Member name<input class="ad-in" data-f="member" placeholder="e.g. Nikki"></label>'
-      + '<label>Refer to them on screen as <span>(e.g. \u201cWhat WMHQ Member needs from you\u201d)</span><input class="ad-in" data-f="ref" placeholder="WMHQ Member"></label>'
       + '<label>Audit name <span>(optional)</span><input class="ad-in" data-f="title" placeholder="e.g. Nikki \u00b7 Content audit, December"></label>'
       + '<label>Paste any context <span>(optional): the member\u2019s submission, questions, notes, links. You can paste screenshots here too.</span><textarea class="ad-ta ctx" data-f="ctx" placeholder="Paste what the member sent in, or paste screenshots of their membership form."></textarea></label>'
       + '<div class="ad-cimgs"></div>'
@@ -3601,7 +3720,6 @@
         const a = newAudit(nameTyped ? mem.value.trim() : ((use && use.member) || mem.value.trim()), m.querySelector('[data-f=title]').value.trim(), tpl, use);
         if (use && use.ai) { if (use.type) a.type = use.type; if (use.summary) a.home.notes = '<strong>Summary</strong>\n' + escH(use.summary); a.home.asked.links = use.links.map(L => ({ id:uid(), url:L.url, label:L.label })); }
         for (const d of imgs) a.home.asked.imgs.push(await storeData(d));
-        a.ref = m.querySelector('[data-f=ref]').value.trim();
         S.audits.push(a); S.cur = S.audits.length - 1; saveNow(); busy = false; close(); renderAll();
         const q = use ? use.qCount : 0;
         toast(use && use.ai ? '\u2726 Claude filled in ' + q + ' question' + (q === 1 ? '' : 's') + (use.sections ? ' across ' + use.sections.length + ' sections' : '') : q ? 'Audit created with ' + q + ' questions filled in' : 'Audit created');
@@ -3613,12 +3731,14 @@
   }
 
   /* ---------- export: Home + every section on its own page, saved as PDF via the browser ---------- */
+  function setNodeText(t, n) { if (n.html) t.innerHTML = tidyHTML(n.html); else t.textContent = n.t || ''; }
+  function readNode(t, n) { const h = tidyHTML(t.innerHTML); n.html = /<(strong|em|u|s|mark|a)\b/.test(h) ? h : ''; n.t = plainOf(h).replace(/\n+$/, ''); if (!n.html) delete n.html; }
   function staticMap(host, map) {
     const world = el('div', 'ad-pmw'); host.appendChild(world);
     const els = {};
     map.nodes.forEach(n => {
       const e = el('div', 'ad-node c-' + (n.c || 'white') + (n.root ? ' root' : ''), '<div class="ad-nt"></div>');
-      e.querySelector('.ad-nt').textContent = n.t || ''; e.style.left = n.x + 'px'; e.style.top = n.y + 'px';
+      setNodeText(e.querySelector('.ad-nt'), n); if (n.note) e.classList.add('note'); e.style.left = n.x + 'px'; e.style.top = n.y + 'px';
       world.appendChild(e); els[n.id] = e;
     });
     const W2 = id => els[id].offsetWidth / 2, H2 = id => els[id].offsetHeight / 2, byId = id => map.nodes.find(n => n.id === id);
@@ -3771,9 +3891,9 @@
     function renderNodes() {
       nodesEl.innerHTML = ''; els = {};
       map.nodes.forEach(n => {
-        const e = el('div', 'ad-node c-' + (n.c || 'white') + (n.root ? ' root' : '') + (sel === n.id ? ' sel' : ''), '<div class="ad-nt"></div><span class="ad-ndot ad-edit" title="Drag to connect, or drop on empty space for a new idea"></span><button class="ad-nadd ad-edit" title="Add a branch (Tab)">+</button>');
+        const e = el('div', 'ad-node c-' + (n.c || 'white') + (n.root ? ' root' : '') + (n.note ? ' note' : '') + (sel === n.id ? ' sel' : ''), '<div class="ad-nt"></div><span class="ad-ndot ad-edit" title="Drag to connect, or drop on empty space for a new idea"></span><button class="ad-nadd ad-edit" title="Add a branch (Tab)">+</button>');
         e.dataset.id = n.id; e.style.left = n.x + 'px'; e.style.top = n.y + 'px';
-        e.querySelector('.ad-nt').textContent = n.t || '';
+        setNodeText(e.querySelector('.ad-nt'), n);
         e.querySelector('.ad-nadd').addEventListener('click', ev => { ev.stopPropagation(); addChild(n.id); });
         nodesEl.appendChild(e); els[n.id] = e;
       });
@@ -3825,11 +3945,13 @@
       if (editing && editing !== id) stopEdit();
       const e = els[id], n = byId(id); if (!e || !n) return;
       snapshot(); editing = id; select(id);
-      const t = e.querySelector('.ad-nt'); t.setAttribute('contenteditable', PLAIN); e.classList.add('editing'); t.focus();
+      const t = e.querySelector('.ad-nt'); t.setAttribute('contenteditable', 'true'); t.classList.add('ad-rte'); e.classList.add('editing'); t.focus();
       const r = document.createRange(); r.selectNodeContents(t); if (!selectAll) r.collapse(false); const s = getSelection(); s.removeAllRanges(); s.addRange(r);
-      t.oninput = () => { n.t = t.innerText.replace(/\n+$/, ''); renderEdges(); save(); };
+      t.oninput = () => { readNode(t, n); renderEdges(); save(); };
       t.onkeydown = ev => {
         ev.stopPropagation();
+        if ((ev.metaKey || ev.ctrlKey) && /^[biu]$/i.test(ev.key)) { ev.preventDefault(); document.execCommand({ b:'bold', i:'italic', u:'underline' }[ev.key.toLowerCase()]); t.oninput(); return; }
+        if (ev.key === 'Enter' && ev.shiftKey) { ev.preventDefault(); document.execCommand('insertLineBreak'); return; }
         if (ev.key === 'Enter' && !ev.shiftKey) { ev.preventDefault(); stopEdit(); }
         else if (ev.key === 'Tab') { ev.preventDefault(); stopEdit(); addChild(id); }
         else if (ev.key === 'Escape') { ev.preventDefault(); stopEdit(); }
@@ -3840,8 +3962,8 @@
     function stopEdit() {
       const id = editing; if (!id) return; editing = null;
       const e = els[id], n = byId(id); if (!e || !n) return;
-      const t = e.querySelector('.ad-nt'); t.removeAttribute('contenteditable'); t.oninput = t.onkeydown = t.onblur = null; e.classList.remove('editing');
-      n.t = t.innerText.replace(/\n+$/, '');
+      const t = e.querySelector('.ad-nt'); t.removeAttribute('contenteditable'); t.classList.remove('ad-rte'); t.oninput = t.onkeydown = t.onblur = null; e.classList.remove('editing');
+      readNode(t, n); setNodeText(t, n);
       if (!n.t.trim() && !n.root) { map.nodes = map.nodes.filter(x => x !== n); map.edges = map.edges.filter(x => x[0] !== id && x[1] !== id); if (sel === id) sel = null; renderAll(); }
       else renderEdges();
       save();
@@ -4038,6 +4160,14 @@
       }
     };
     api.addIdea = text => { const root = map.nodes.find(n => n.root); return root ? addChild(root.id, text, false) : addFree(text, false); };
+    /* a question with the answer under it; updates the idea if that question is already on the map */
+    api.addNote = (q, html) => {
+      const key = q.trim().toLowerCase(), short = key.slice(0, 60);
+      let n = map.nodes.find(x => !x.root && plainOf(x.html || escH(x.t || '')).split('\n')[0].trim().toLowerCase().replace(/\u2026$/, '').slice(0, 60) === short);
+      if (n) { snapshot(); } else { n = api.addIdea(q); if (!n) return null; }
+      n.html = html; n.t = plainOf(html); n.note = true; renderAll(); select(n.id); save(); ensureVisible(n);
+      return n;
+    };
     api.isFull = () => host.classList.contains('full');
     api.full = on => { host.classList.toggle('full', on); const b = host.querySelector('[data-z=full]'); b.textContent = on ? '\u2715' : '\u2922'; b.title = on ? 'Close full screen (Esc)' : 'Expand to full screen'; requestAnimationFrame(fit); };
 
