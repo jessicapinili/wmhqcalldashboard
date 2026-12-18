@@ -1763,7 +1763,7 @@
     $('bvName').value = board().name;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch(e) { alert('This board is too full to save in this browser. Try removing an image or using smaller screenshots.'); return false; }
     setStatus(); renderLibrary();
-    if (flash) { const b = $('bvSave'); b.textContent = 'Saved ‚úì'; setTimeout(() => b.textContent = 'Save', 1400); }
+    if (flash) { const b = $('bvSave'); b.textContent = 'Saved \u2713'; setTimeout(() => b.textContent = 'Save', 1400); }
     return true;
   }
   function fillSelect() {
@@ -1811,11 +1811,11 @@
   const lib = $('bvLib');
   function renderLibrary() {
     const full = data.boards.length >= MAX_BOARDS;
-    lib.innerHTML = '<div class="bv-lib-head"><span class="bv-eyebrow">SAVED BOARDS ¬∑ ' + data.boards.length + '/' + MAX_BOARDS + '</span>'
+    lib.innerHTML = '<div class="bv-lib-head"><span class="bv-eyebrow">SAVED BOARDS \u00b7 ' + data.boards.length + '/' + MAX_BOARDS + '</span>'
       + '<button class="bv-libnew" id="bvNew"' + (full ? ' disabled title="You have 15 boards. Delete one to make room."' : '') + '>+ New board</button></div>'
       + (full ? '<div class="bv-libfull">15 boards is the limit. Delete one to make a new board.</div>' : '')
       + data.boards.map((b, i) => '<div class="bv-lib-row' + (i === data.cur ? ' cur' : '') + '" data-i="' + i + '">'
-        + '<button class="bv-lib-open" data-i="' + i + '"><span class="bv-lib-name">' + esc(b.name || 'Untitled board') + '</span><span class="bv-lib-when"><span class="bv-lib-type">' + esc(b.type || TYPES[0]) + '</span> ¬∑ ' + ((b.pages && b.pages.length > 1) ? b.pages.length + ' pages ¬∑ ' : '') + (i === data.cur && isDirty() ? 'Unsaved changes' : fmtWhen(b.savedAt)) + '</span></button>'
+        + '<button class="bv-lib-open" data-i="' + i + '"><span class="bv-lib-name">' + esc(b.name || 'Untitled board') + '</span><span class="bv-lib-when"><span class="bv-lib-type">' + esc(b.type || TYPES[0]) + '</span> \u00b7 ' + ((b.pages && b.pages.length > 1) ? b.pages.length + ' pages \u00b7 ' : '') + (i === data.cur && isDirty() ? 'Unsaved changes' : fmtWhen(b.savedAt)) + '</span></button>'
         + '<button class="bv-lib-act" data-dup="' + i + '" title="Duplicate"' + (full ? ' disabled' : '') + '>Copy</button>'
         + '<button class="bv-lib-act del" data-del="' + i + '" title="Delete">Delete</button></div>').join('');
     lib.querySelector('#bvNew').addEventListener('click', () => {
@@ -2338,7 +2338,7 @@
   }
   function renderPList() {
     const b = board();
-    plist.innerHTML = '<div class="bv-eyebrow" style="padding:6px 8px 8px">PAGES ¬∑ ' + b.pages.length + '</div>'
+    plist.innerHTML = '<div class="bv-eyebrow" style="padding:6px 8px 8px">PAGES \u00b7 ' + b.pages.length + '</div>'
       + b.pages.map((pg, i) => '<div class="bv-prow' + (i === b.cp ? ' cur' : '') + '">'
         + '<button class="bv-popen" data-i="' + i + '"><span class="bv-pnum">' + (i + 1) + '</span><span class="bv-pname">' + esc(pg.name || 'Page ' + (i + 1)) + '</span><span class="bv-pmeta">' + pg.objs.length + ' item' + (pg.objs.length === 1 ? '' : 's') + '</span></button>'
         + '<button class="bv-pact" data-up="' + i + '" title="Move up"' + (i === 0 ? ' disabled' : '') + '>&#8593;</button>'
@@ -2448,6 +2448,21 @@
   .ad-lin.lbl { flex:1; min-width:140px; }
   .ad-lin:focus { border-color:#A2122A; }
   .ad-mcard.wide { max-width:680px; }
+  .ad-cimgs { display:flex; flex-wrap:wrap; gap:8px; margin:-6px 0 14px; }
+  .ad-cimgs:empty { display:none; }
+  .ad-cimg { position:relative; width:92px; height:70px; border-radius:10px; overflow:hidden; border:1px solid #ecd9dd; }
+  .ad-cimg img { width:100%; height:100%; object-fit:cover; display:block; }
+  .ad-cimg button { position:absolute; top:3px; right:3px; width:20px; height:20px; border-radius:50%; border:none; background:rgba(39,7,7,.75); color:#fff; font-size:13px; line-height:20px; padding:0; cursor:pointer; }
+  .ad-aibar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; background:#36060b; color:#f4ece4; border-radius:14px; padding:12px 16px; margin:0 0 14px; font-size:13px; line-height:1.45; }
+  .ad-aibar b { color:#f2c6d0; }
+  .ad-aibar > span { flex:1; min-width:220px; }
+  .ad-aibar .ad-ghost { background:#f2c6d0; border-color:#f2c6d0; color:#36060b; }
+  .ad-mcard .ad-aitoggle { display:flex; gap:10px; align-items:flex-start; cursor:pointer; font-weight:400 !important; color:#f4ece4 !important; margin:0 !important; }
+  .ad-mcard .ad-aitoggle input { accent-color:#f2c6d0; margin-top:3px; }
+  .ad-mcard .ad-aitoggle span { display:block; color:#d9c4c6; font-size:12px; margin-top:2px; }
+  .ad-claude { color:#f2c6d0 !important; }
+  .ad-claude.on { color:#C3D7B2 !important; }
+  .ad-pill:disabled { opacity:.6; cursor:wait; }
 
   /* copyright */
   .ad-copy { max-width:760px; margin:50px auto 0; text-align:center; font-size:11px; line-height:1.6; color:#6b5c5c; opacity:.5; }
@@ -2693,7 +2708,7 @@
   .ad-node.editing { cursor:text; user-select:text; -webkit-user-select:text; }
   .ad-node.target { box-shadow:0 0 0 4px rgba(162,18,42,.45); }
   .ad-nt { white-space:pre-wrap; word-break:break-word; outline:none; min-width:24px; }
-  .ad-nt:empty:before { content:'Type‚Ä¶'; opacity:.4; }
+  .ad-nt:empty:before { content:'Type\002026'; opacity:.4; }
   .ad-ndot { position:absolute; left:50%; bottom:-8px; width:14px; height:14px; margin-left:-7px; border-radius:50%; background:#fff; border:2px solid #A2122A; cursor:crosshair; opacity:0; transition:opacity .15s; }
   .ad-nadd { position:absolute; right:-34px; top:50%; width:24px; height:24px; margin-top:-12px; border-radius:50%; border:none; background:#A2122A; color:#fff; font-size:16px; line-height:24px; padding:0; cursor:pointer; opacity:0; transition:opacity .15s; }
   .ad-node:hover .ad-ndot, .ad-node.sel .ad-ndot, .ad-node:hover .ad-nadd, .ad-node.sel .ad-nadd { opacity:1; }
@@ -2759,7 +2774,7 @@
   const COPYRIGHT = [
     'This work is the sole property of Jessica Marie Holdings Pty Ltd. You do not have permission to share, sublicense, distribute, duplicate, sell, licence, reproduce, or create derivative works from this material in any capacity.',
     'All intellectual property rights relating to this digital product are proprietary and reserved exclusively by Jessica Marie Holdings Pty Ltd.',
-    '¬© 2026 Jessica Marie Holdings Pty Ltd. All rights reserved.'
+    '\u00a9 2026 Jessica Marie Holdings Pty Ltd. All rights reserved.'
   ];
   const copyHTML = () => COPYRIGHT.map(p => '<p>' + p.replace(/&/g, '&amp;').replace(/</g, '&lt;') + '</p>').join('');
   const COLORS = ['white', 'pink', 'green', 'lilac', 'peach', 'yellow', 'dark'];
@@ -2824,18 +2839,18 @@
     a.sections.forEach(s => { s.sub.links = s.sub.links || []; s.sub.imgs = s.sub.imgs || []; });
   });
   const A = () => S.audits[S.cur];
-  const auditName = a => a.title || (a.member ? a.member + ' ¬∑ ' + a.type : 'Untitled audit');
+  const auditName = a => a.title || (a.member ? a.member + ' \u00b7 ' + a.type : 'Untitled audit');
   function prog(s) { const n = s.asks.length, d = s.asks.filter(a => a.done).length; const st = !n ? 'none' : d === n ? 'done' : (d || s.asks.some(a => plainOf(a.answer).trim())) ? 'part' : 'none'; return { n, d, state:st }; }
 
   let saveT = null, lastStatus = 'ok';
   function setStatus(s) {
     lastStatus = s;
     document.querySelectorAll('.ad-save').forEach(paintSave);
-    const e = document.getElementById('adStatus'); if (!e) return; e.className = 'ad-status ' + s; e.textContent = s === 'ok' ? 'Saved ‚úì' : s === 'saving' ? 'Saving‚Ä¶' : 'Not saved ¬∑ storage full';
+    const e = document.getElementById('adStatus'); if (!e) return; e.className = 'ad-status ' + s; e.textContent = s === 'ok' ? 'Saved \u2713' : s === 'saving' ? 'Saving\u2026' : 'Not saved \u00b7 storage full';
   }
-  function paintSave(b) { b.className = 'ad-save ad-edit ' + lastStatus; b.textContent = lastStatus === 'ok' ? 'Saved ‚úì' : lastStatus === 'saving' ? 'Save' : 'Not saved'; }
+  function paintSave(b) { b.className = 'ad-save ad-edit ' + lastStatus; b.textContent = lastStatus === 'ok' ? 'Saved \u2713' : lastStatus === 'saving' ? 'Save' : 'Not saved'; }
   function saveBtn() {
-    const b = el('button'); b.title = 'Save now (‚åò/Ctrl + S). Everything also saves automatically as you type.'; paintSave(b);
+    const b = el('button'); b.title = 'Save now (\u2318/Ctrl + S). Everything also saves automatically as you type.'; paintSave(b);
     b.onclick = () => { saveNow(); toast(lastStatus === 'ok' ? 'Saved' : 'Could not save: browser storage is full'); };
     return b;
   }
@@ -2935,14 +2950,14 @@
     holder.links = holder.links || [];
     const w = el('div', 'ad-links');
     const list = el('div', 'ad-linklist');
-    const add = el('div', 'ad-linkadd ad-edit', '<input class="ad-lin" placeholder="Paste a link she shared‚Ä¶"><input class="ad-lin lbl" placeholder="Label (optional)"><button class="ad-ghost">+ Add link</button>');
+    const add = el('div', 'ad-linkadd ad-edit', '<input class="ad-lin" placeholder="Paste a link she shared\u2026"><input class="ad-lin lbl" placeholder="Label (optional)"><button class="ad-ghost">+ Add link</button>');
     const [uIn, lIn] = add.querySelectorAll('input');
     w.draw = () => {
       list.innerHTML = '';
       holder.links.forEach((L, i) => {
         const chip = el('span', 'ad-lchip');
-        const a = el('a'); a.href = normUrl(L.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '‚Üó ' + linkLabel(L); a.title = L.url;
-        const x = el('button', 'ad-edit', '√ó'); x.title = 'Remove link'; x.onclick = () => { holder.links.splice(i, 1); w.draw(); save(); };
+        const a = el('a'); a.href = normUrl(L.url); a.target = '_blank'; a.rel = 'noopener noreferrer'; a.textContent = '\u2197 ' + linkLabel(L); a.title = L.url;
+        const x = el('button', 'ad-edit', '\u00d7'); x.title = 'Remove link'; x.onclick = () => { holder.links.splice(i, 1); w.draw(); save(); };
         chip.append(a, x); list.appendChild(chip);
       });
     };
@@ -2955,7 +2970,7 @@
   }
 
   /* what she sent: text + links + screenshots (used on Home and in every section) */
-  function submissionBox(holder, eyebrow, ph) {
+  function submissionBox(holder, eyebrow, ph, opts) {
     const box = el('div', 'ad-inner ad-subbox');
     box.appendChild(el('div', 'ad-eb', eyebrow));
     const links = linksBlock(holder);
@@ -2965,7 +2980,8 @@
     const acts = el('div', 'ad-subacts ad-edit');
     const lab = el('label', 'ad-ghost', '+ Add screenshots<input type="file" accept="image/*" multiple hidden>');
     lab.querySelector('input').addEventListener('change', e => { addImgs(holder, [...e.target.files], imgs); e.target.value = ''; });
-    acts.append(lab, el('span', 'ad-hint', 'Tip: copy a screenshot and press ‚åò/Ctrl + V anywhere on this page, or drop images here.'));
+    acts.append(lab, el('span', 'ad-hint', 'Tip: copy a screenshot and press \u2318/Ctrl + V anywhere on this page, or drop images here.'));
+    if (opts && opts.sortAI) { const sb = el('button', 'ad-pill', '\u2726 Sort with Claude'); sb.title = 'Claude reads her request and screenshots and adds her questions to the right sections'; sb.onclick = () => sortWithClaude(holder, sb); acts.prepend(sb); }
     box.append(st, imgs, acts, links);
     ['dragenter', 'dragover'].forEach(t => box.addEventListener(t, e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); box.classList.add('dropping'); } }));
     box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('dropping'); });
@@ -2977,17 +2993,18 @@
   /* ---------- sidebar ---------- */
   function renderSide() {
     const a = A();
-    let h = '<div class="ad-brand"><img class="ad-brand-logo" src="' + LOGO + '" alt="Woman Mastery HQ"><div><div class="ad-brand-t">WOMAN MASTERY HQ‚Ñ¢<br>AUDIT DASHBOARD</div><div class="ad-brand-s">LONG-FORM AUDITS</div></div></div><div class="ad-rule"></div>'
-      + '<button class="ad-switch" data-v="switch" title="Switch audits, start a new one, rename or delete"><div style="flex:1;min-width:0"><div class="eb">' + (a ? 'CURRENT AUDIT' : 'NO AUDITS YET') + ' ¬∑ ' + S.audits.length + '/' + MAX + '</div><div class="nm">' + escH(a ? auditName(a) : 'Start your first audit') + '</div></div><span class="cr">‚ñæ</span></button>';
+    let h = '<div class="ad-brand"><img class="ad-brand-logo" src="' + LOGO + '" alt="Woman Mastery HQ"><div><div class="ad-brand-t">WOMAN MASTERY HQ\u2122<br>AUDIT DASHBOARD</div><div class="ad-brand-s">LONG-FORM AUDITS</div></div></div><div class="ad-rule"></div>'
+      + '<button class="ad-switch" data-v="switch" title="Switch audits, start a new one, rename or delete"><div style="flex:1;min-width:0"><div class="eb">' + (a ? 'CURRENT AUDIT' : 'NO AUDITS YET') + ' \u00b7 ' + S.audits.length + '/' + MAX + '</div><div class="nm">' + escH(a ? auditName(a) : 'Start your first audit') + '</div></div><span class="cr">\u25be</span></button>';
     if (a) {
       h += '<button class="ad-nav' + (a.page === 'home' ? ' on' : '') + '" data-go="home"><span class="ad-dot home"></span><span class="lb">Home</span><span class="pg">Overview</span></button>'
         + '<div class="ad-label">AUDIT SECTIONS</div><div class="ad-secs">';
-      a.sections.forEach((s, i) => { const p = prog(s); h += '<button class="ad-nav sec' + (a.page === s.id ? ' on' : '') + '" data-go="' + s.id + '" data-i="' + i + '" draggable="' + (!present) + '" title="Double-click to rename ¬∑ drag to reorder"><span class="ad-dot ' + p.state + '"></span><span class="lb">' + escH(s.title || 'Untitled') + '</span><span class="pg">' + (p.n ? p.d + '/' + p.n : '') + '</span></button>'; });
+      a.sections.forEach((s, i) => { const p = prog(s); h += '<button class="ad-nav sec' + (a.page === s.id ? ' on' : '') + '" data-go="' + s.id + '" data-i="' + i + '" draggable="' + (!present) + '" title="Double-click to rename \u00b7 drag to reorder"><span class="ad-dot ' + p.state + '"></span><span class="lb">' + escH(s.title || 'Untitled') + '</span><span class="pg">' + (p.n ? p.d + '/' + p.n : '') + '</span></button>'; });
       h += '</div><button class="ad-addsec ad-edit" data-v="addsec">+ Add section</button>'
-        + '<button class="ad-export" data-v="export" title="Preview the audit as pages, then save it as a PDF">‚á© Export audit ¬∑ PDF</button>';
+        + '<button class="ad-export" data-v="export" title="Preview the audit as pages, then save it as a PDF">\u21e9 Export audit \u00b7 PDF</button>'
+;
     }
-    h += '<div class="ad-rule"></div><button class="ad-link" data-v="close">‚Üê Call dashboard</button><button class="ad-link" data-v="board">WMHQ Audits board ‚Üó</button>';
-    if (a) h += '<div class="ad-member"><div class="nm">' + escH(a.member || 'Member name') + '</div><div class="mt">' + escH(a.type || 'Audit') + ' ¬∑ started ' + fmtD(a.created) + '</div></div>';
+    h += '<div class="ad-rule"></div><button class="ad-link ad-claude' + (getKey() ? ' on' : '') + '" data-v="claude" title="Smart autofill: Claude reads her submissions and fills in the audit">' + (getKey() ? '\u2726 Claude connected' : '\u2726 Connect Claude') + '</button><button class="ad-link" data-v="close">\u2190 Call dashboard</button><button class="ad-link" data-v="board">WMHQ Audits board \u2197</button>';
+    if (a) h += '<div class="ad-member"><div class="nm">' + escH(a.member || 'Member name') + '</div><div class="mt">' + escH(a.type || 'Audit') + ' \u00b7 started ' + fmtD(a.created) + '</div></div>';
     side.innerHTML = h;
   }
   let dragSec = null;
@@ -3021,6 +3038,7 @@
     else if (v === 'present') togglePresent();
     else if (v === 'new') newAuditModal();
     else if (v === 'export') openExport();
+    else if (v === 'claude') connectModal();
   });
 
   function go(page) { const a = A(); if (!a) return; a.page = page; save(); renderAll(); }
@@ -3044,7 +3062,7 @@
   function hero() {
     const a = A();
     const h = el('div', 'ad-hero' + (a && a.page !== 'home' ? ' small' : ''));
-    h.appendChild(el('div', 'ad-toplinks', '<span class="ad-status" id="adStatus"></span><span class="ad-sepv"></span>' + (a ? '<button class="ad-tl" data-v="export">Export PDF ‚á©</button><span class="ad-sepv"></span>' : '') + '<button class="ad-tl" data-v="present">' + (present ? 'Exit present' : 'Present ‚ñ∏') + '</button><span class="ad-sepv"></span><button class="ad-tl" data-v="close">Call dashboard ‚Üó</button>'));
+    h.appendChild(el('div', 'ad-toplinks', '<span class="ad-status" id="adStatus"></span><span class="ad-sepv"></span>' + (a ? '<button class="ad-tl" data-v="export">Export PDF \u21e9</button><span class="ad-sepv"></span>' : '') + '<button class="ad-tl" data-v="present">' + (present ? 'Exit present' : 'Present \u25b8') + '</button><span class="ad-sepv"></span><button class="ad-tl" data-v="close">Call dashboard \u2197</button>'));
     const g = el('div', 'ad-greet');
     if (!a) { g.innerHTML = 'WMHQ AUDIT <span class="nm">dashboard.</span>'; h.appendChild(g); setTimeout(() => setStatus(lastStatus)); return h; }
     g.appendChild(document.createTextNode('YOUR AUDIT, '));
@@ -3061,7 +3079,7 @@
   function updateHeroMeta() {
     const a = A(), m = main.querySelector('.ad-sub .mt'); if (!a || !m) return;
     const done = a.sections.filter(s => prog(s).state === 'done').length;
-    m.textContent = '¬∑ Started ' + fmtD(a.created) + ' ¬∑ ' + done + ' of ' + a.sections.length + ' sections complete';
+    m.textContent = '\u00b7 Started ' + fmtD(a.created) + ' \u00b7 ' + done + ' of ' + a.sections.length + ' sections complete';
   }
 
   function emptyPage(body) {
@@ -3073,12 +3091,12 @@
   function homePage(body) {
     const a = A();
     const c1 = card('WHAT SHE <em>asked.</em>', 'Screenshot or paste what she sent through the membership, and add any links she shared.');
-    c1.appendChild(submissionBox(a.home.asked, 'Her request', 'Paste what she asked for in the membership here‚Ä¶'));
+    c1.appendChild(submissionBox(a.home.asked, 'Her request', 'Paste what she asked for in the membership here\u2026', { sortAI:true }));
     body.appendChild(c1);
 
     const c2 = card('MY <em>notes.</em>', 'Your first read and anything you want to remember before going section by section.');
     const in2 = el('div', 'ad-inner ad-big');
-    in2.appendChild(field('div', 'ad-analysis', a.home.notes, 'Your notes: what you noticed first, what is working, what is in the way, what matters most‚Ä¶', v => a.home.notes = v, { rich:true }));
+    in2.appendChild(field('div', 'ad-analysis', a.home.notes, 'Your notes: what you noticed first, what is working, what is in the way, what matters most\u2026', v => a.home.notes = v, { rich:true }));
     c2.appendChild(in2); body.appendChild(c2);
 
     const c3 = card('TOP <em>priorities.</em>', 'The few moves that will make the biggest difference. Start here.');
@@ -3088,7 +3106,7 @@
       a.home.priorities.forEach((p, i) => {
         const r = el('div', 'ad-pri', '<span class="n">' + (i + 1) + '.</span>');
         const f = field('div', 'ad-pritxt', p.t, 'Priority ' + (i + 1), v => p.t = v, { rich:true }); r.appendChild(f);
-        const x = el('button', 'ad-x ad-edit', '√ó'); x.title = 'Remove'; x.onclick = () => { a.home.priorities.splice(i, 1); drawP(); save(); }; r.appendChild(x);
+        const x = el('button', 'ad-x ad-edit', '\u00d7'); x.title = 'Remove'; x.onclick = () => { a.home.priorities.splice(i, 1); drawP(); save(); }; r.appendChild(x);
         pl.appendChild(r); if (focusId === p.id) setTimeout(() => f.focus());
       });
     };
@@ -3100,7 +3118,7 @@
     const sg = el('div', 'ad-grid3');
     a.sections.forEach((s, i) => {
       const p = prog(s);
-      const cd = el('div', 'ad-inner ad-seccard', '<div class="ad-eb">Section ' + pad(i + 1) + '</div><div class="t">' + escH(s.title) + '</div><div class="m">' + (p.n ? p.d + ' of ' + p.n + ' answered' : 'No questions yet') + '</div><div class="ad-bar"><i style="width:' + (p.n ? p.d / p.n * 100 : 0) + '%"></i></div><button class="ad-pill">Open section ‚Üí</button>');
+      const cd = el('div', 'ad-inner ad-seccard', '<div class="ad-eb">Section ' + pad(i + 1) + '</div><div class="t">' + escH(s.title) + '</div><div class="m">' + (p.n ? p.d + ' of ' + p.n + ' answered' : 'No questions yet') + '</div><div class="ad-bar"><i style="width:' + (p.n ? p.d / p.n * 100 : 0) + '%"></i></div><button class="ad-pill">Open section \u2192</button>');
       cd.onclick = () => go(s.id); sg.appendChild(cd);
     });
     const add = el('button', 'ad-inner ad-seccard add ad-edit', '+ Add section'); add.onclick = addSection; sg.appendChild(add);
@@ -3126,7 +3144,7 @@
     body.appendChild(c1);
 
     const c2 = card('ASK JP <em>audit.</em>');
-    c2.appendChild(submissionBox(s.sub, 'What she sent', 'Paste her answers or notes for this section here‚Ä¶'));
+    c2.appendChild(submissionBox(s.sub, 'What she sent', 'Paste her answers or notes for this section here\u2026'));
     body.appendChild(c2);
 
     const c3 = card('WMHQ MIND <em>mapping.</em>', 'Think it through visually. Tab adds a branch, Enter adds a sibling, and Tidy up snaps it all into place.');
@@ -3135,15 +3153,15 @@
 
     const c4 = card('ASK JP <em>recommendation.</em>');
     const rb = el('div', 'ad-inner ad-big');
-    rb.appendChild(field('div', 'ad-analysis', s.rec, 'Your recommendation for this section‚Ä¶', v => s.rec = v, { rich:true }));
+    rb.appendChild(field('div', 'ad-analysis', s.rec, 'Your recommendation for this section\u2026', v => s.rec = v, { rich:true }));
     c4.appendChild(rb); body.appendChild(c4);
 
     const nav = el('div', 'ad-secnav');
     const prev = idx > 0 ? a.sections[idx - 1] : null, next = a.sections[idx + 1];
-    const pb = el('button', 'ad-ghost', prev ? '‚Üê ' + escH(prev.title) : '‚Üê Home'); pb.onclick = () => go(prev ? prev.id : 'home');
+    const pb = el('button', 'ad-ghost', prev ? '\u2190 ' + escH(prev.title) : '\u2190 Home'); pb.onclick = () => go(prev ? prev.id : 'home');
     const del = el('button', 'ad-tl2 ad-edit', 'Delete this section');
     twoTap(del, 'Delete this section', 'Tap again to delete', () => deleteSection(idx));
-    const nb = el('button', 'ad-pill', next ? escH(next.title) + ' ‚Üí' : 'Back to home ‚Üí'); nb.onclick = () => go(next ? next.id : 'home');
+    const nb = el('button', 'ad-pill', next ? escH(next.title) + ' \u2192' : 'Back to home \u2192'); nb.onclick = () => go(next ? next.id : 'home');
     nav.append(pb, del, nb); body.appendChild(nav);
   }
 
@@ -3187,20 +3205,20 @@
       const h = el('div', 'ad-ask-h');
       const tick = el('button', 'ad-tick', TICK); tick.title = 'Tick off as answered';
       const num = el('span', 'ad-num', pad(i + 1));
-      const txt = field('div', 'ad-ask-txt', a.text, 'Type her question‚Ä¶', v => a.text = v, { rich:true });
+      const txt = field('div', 'ad-ask-txt', a.text, 'Type her question\u2026', v => a.text = v, { rich:true });
       const chip = el('span', 'ad-chip'), chev = el('span', 'ad-chev', CHEV);
       const body = el('div', 'ad-ask-b');
-      const ans = field('div', 'ad-ans', a.answer, 'Type your answer‚Ä¶ (select text to bold it)', v => { a.answer = v; chipUpd(); }, { rich:true });
+      const ans = field('div', 'ad-ans', a.answer, 'Type your answer\u2026 (select text to bold it)', v => { a.answer = v; chipUpd(); }, { rich:true });
       const chipUpd = () => { const dr = plainOf(a.answer).trim(); chip.textContent = a.done ? 'Answered' : dr ? 'Drafted' : 'To answer'; chip.className = 'ad-chip ' + (a.done ? 'done' : dr ? 'draft' : ''); };
-      const setDone = d => { a.done = d; r.classList.toggle('done', d); mark.textContent = d ? 'Mark not answered' : 'Mark answered ‚úì'; chipUpd(); cnt(); save(); refreshCounts(); };
+      const setDone = d => { a.done = d; r.classList.toggle('done', d); mark.textContent = d ? 'Mark not answered' : 'Mark answered \u2713'; chipUpd(); cnt(); save(); refreshCounts(); };
       tick.onclick = e => { e.stopPropagation(); setDone(!a.done); };
       h.append(tick, num, txt, chip, chev);
       h.onclick = e => { if (e.target.closest('.ad-rte,.ad-tick')) return; a.open = !a.open; r.classList.toggle('open', a.open); save(); if (a.open) setTimeout(() => ans.focus()); };
       const acts = el('div', 'ad-ask-acts ad-edit');
-      const mark = el('button', 'ad-pill', a.done ? 'Mark not answered' : 'Mark answered ‚úì'); mark.onclick = () => setDone(!a.done);
-      const toMap = el('button', 'ad-ghost', 'Add to map'); toMap.onclick = () => { const t = plainOf(a.text).trim(); if (curMap && t) { curMap.addIdea(t.length > 90 ? t.slice(0, 88) + '‚Ä¶' : t); toast('Added to the map below'); } };
-      const up = el('button', 'ad-ghost', '‚Üë'); up.title = 'Move up'; up.onclick = () => { if (i) { sec.asks.splice(i - 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
-      const dn = el('button', 'ad-ghost', '‚Üì'); dn.title = 'Move down'; dn.onclick = () => { if (i < sec.asks.length - 1) { sec.asks.splice(i + 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
+      const mark = el('button', 'ad-pill', a.done ? 'Mark not answered' : 'Mark answered \u2713'); mark.onclick = () => setDone(!a.done);
+      const toMap = el('button', 'ad-ghost', 'Add to map'); toMap.onclick = () => { const t = plainOf(a.text).trim(); if (curMap && t) { curMap.addIdea(t.length > 90 ? t.slice(0, 88) + '\u2026' : t); toast('Added to the map below'); } };
+      const up = el('button', 'ad-ghost', '\u2191'); up.title = 'Move up'; up.onclick = () => { if (i) { sec.asks.splice(i - 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
+      const dn = el('button', 'ad-ghost', '\u2193'); dn.title = 'Move down'; dn.onclick = () => { if (i < sec.asks.length - 1) { sec.asks.splice(i + 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
       const del = el('button', 'ad-ghost', 'Delete');
       twoTap(del, 'Delete', 'Tap again', () => { sec.asks.splice(i, 1); draw(); save(); refreshCounts(); });
       acts.append(mark, toMap, up, dn, del);
@@ -3216,11 +3234,11 @@
   }
   function parseList(text) {
     const blocks = /\n\s*\n/.test(text.trim()) ? text.split(/\n\s*\n/) : text.split(/\r?\n/);
-    return blocks.map(b => b.trim().replace(/^\s*(?:[-*‚Ä¢‚ñ™‚ó¶‚Äì‚Äî>]|\d+[.)]|\(\d+\))\s*/, '').trim()).filter(Boolean)
+    return blocks.map(b => b.trim().replace(/^\s*(?:[-*\u2022\u25aa\u25e6\u2013\u2014>]|\d+[.)]|\(\d+\))\s*/, '').trim()).filter(Boolean)
       .map(t => escH(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'));
   }
   function pasteList(sec, done) {
-    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste her <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If her questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position‚Ä¶&#10;- Decide whether ‚Äúhigh performer‚Äù is useful language‚Ä¶"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
+    modal('<div class="ad-eb">PASTE A LIST</div><h3>Paste her <em>questions.</em></h3><p class="ad-mnote">Each line becomes its own question. If her questions run over several lines, leave a blank line between them. Bullets and numbers are cleaned up for you.</p><textarea class="ad-ta" placeholder="- Help me choose one clear, buyer-facing position\u2026&#10;- Decide whether \u201chigh performer\u201d is useful language\u2026"></textarea><div class="ad-mrow" style="margin-top:16px"><button class="ad-pill" data-a="go">Add questions</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-c></span></div>', (m, close) => {
       const ta = m.querySelector('textarea'), c = m.querySelector('[data-c]'), goB = m.querySelector('[data-a=go]');
       const upd = () => { const n = parseList(ta.value).length; c.textContent = n ? n + ' question' + (n === 1 ? '' : 's') + ' found' : ''; goB.textContent = n ? 'Add ' + n + ' question' + (n === 1 ? '' : 's') : 'Add questions'; };
       ta.addEventListener('input', upd);
@@ -3236,7 +3254,7 @@
     wrap.draw = () => {
       wrap.innerHTML = '';
       holder.imgs.forEach((ref, i) => {
-        const t = el('div', 'ad-img', '<img alt=""><button class="ad-x ad-edit" title="Remove">√ó</button>');
+        const t = el('div', 'ad-img', '<img alt=""><button class="ad-x ad-edit" title="Remove">\u00d7</button>');
         const im = t.querySelector('img');
         imgSrc(ref).then(src => { im.src = src; });
         im.onclick = () => { if (im.src) lightbox(im.src); };
@@ -3275,9 +3293,9 @@
   function drawPop() {
     if (!pop) return;
     const full = S.audits.length >= MAX;
-    pop.innerHTML = '<div class="ad-pophead"><span class="t">YOUR AUDITS ¬∑ ' + S.audits.length + '/' + MAX + '</span><button class="ad-pill" data-n' + (full ? ' disabled title="You have 10 audits. Delete one to make room." style="opacity:.4"' : '') + '>+ New audit</button></div>'
+    pop.innerHTML = '<div class="ad-pophead"><span class="t">YOUR AUDITS \u00b7 ' + S.audits.length + '/' + MAX + '</span><button class="ad-pill" data-n' + (full ? ' disabled title="You have 10 audits. Delete one to make room." style="opacity:.4"' : '') + '>+ New audit</button></div>'
       + (S.audits.length ? '' : '<div class="ad-empty" style="padding:8px 10px 12px">No audits yet.</div>')
-      + S.audits.map((a, i) => '<div class="ad-prow' + (i === S.cur ? ' cur' : '') + '" data-i="' + i + '"><button class="op"><span class="n">' + escH(auditName(a)) + '</span><span class="m">' + escH(a.type || 'Audit') + ' ¬∑ ' + a.sections.length + ' sections ¬∑ updated ' + fmtD(a.updated) + '</span></button><button class="ac" data-ren>Rename</button><button class="ac" data-dup' + (full ? ' disabled' : '') + '>Copy</button><button class="ac" data-del>Delete</button></div>').join('');
+      + S.audits.map((a, i) => '<div class="ad-prow' + (i === S.cur ? ' cur' : '') + '" data-i="' + i + '"><button class="op"><span class="n">' + escH(auditName(a)) + '</span><span class="m">' + escH(a.type || 'Audit') + ' \u00b7 ' + a.sections.length + ' sections \u00b7 updated ' + fmtD(a.updated) + '</span></button><button class="ac" data-ren>Rename</button><button class="ac" data-dup' + (full ? ' disabled' : '') + '>Copy</button><button class="ac" data-del>Delete</button></div>').join('');
     pop.querySelector('[data-n]').onclick = () => { if (S.audits.length < MAX) { closePop(); newAuditModal(); } };
     pop.querySelectorAll('.ad-prow').forEach(row => {
       const i = +row.dataset.i, a = S.audits[i];
@@ -3304,6 +3322,134 @@
       });
     });
   }
+  /* ---------- Claude-powered autofill ----------
+     The API key is typed in by Jess and kept only in this browser's storage (never in this file). */
+  const CKEY = 'wmhq-claude-key';
+  const SDK_URL = 'https://esm.sh/@anthropic-ai/sdk@1.22.0';
+  const MODEL = 'claude-opus-5-5';
+  const getKey = () => { try { return localStorage.getItem(CKEY) || ''; } catch (e) { return ''; } };
+  let sdkP = null;
+  async function claudeSDK() {
+    if (!sdkP) sdkP = import(SDK_URL).catch(() => { sdkP = null; throw new Error('Could not load the Claude library. Check your internet connection and try again.'); });
+    const mod = await sdkP; return mod.default || mod.Anthropic;
+  }
+  async function claudeClient(key) {
+    key = key || getKey();
+    if (!key) throw new Error('Claude is not connected yet. Use \u201cConnect Claude\u201d in the side panel.');
+    const Anthropic = await claudeSDK();
+    return { client:new Anthropic({ apiKey:key, dangerouslyAllowBrowser:true }), Anthropic };
+  }
+  function claudeError(e, Anthropic) {
+    const is = c => Anthropic && Anthropic[c] && e instanceof Anthropic[c];
+    if (is('AuthenticationError') || e.status === 401) return 'Your Claude API key was not accepted. Check it under \u201cConnect Claude\u201d.';
+    if (is('PermissionDeniedError') || e.status === 403) return 'This API key does not have permission to use Claude.';
+    if (is('RateLimitError') || e.status === 429) return 'Claude is busy right now. Wait a minute and try again.';
+    if (is('APIConnectionError')) return 'Could not reach Claude. Check your internet connection.';
+    if (/credit balance/i.test(e.message || '')) return 'Your Claude account is out of API credits. Add credits under Billing in the Claude Console.';
+    return e.message || 'Something went wrong talking to Claude.';
+  }
+  const EXTRACT_SCHEMA = {
+    type:'object', additionalProperties:false,
+    required:['member_name', 'audit_type', 'summary', 'links', 'sections'],
+    properties:{
+      member_name:{ type:'string', description:'The member\'s name as written in the submission, or an empty string if it is not there.' },
+      audit_type:{ type:'string', description:'Short label for the kind of audit, e.g. "Content audit" or "Business audit".' },
+      summary:{ type:'string', description:'Two or three plain sentences on what she is asking for overall, in neutral words.' },
+      links:{ type:'array', items:{ type:'object', additionalProperties:false, required:['url', 'label'], properties:{ url:{ type:'string' }, label:{ type:'string', description:'What the link is, e.g. "Instagram" or "Sales page". Empty if unclear.' } } } },
+      sections:{ type:'array', items:{ type:'object', additionalProperties:false, required:['title', 'questions', 'context'], properties:{
+        title:{ type:'string' },
+        questions:{ type:'array', items:{ type:'string' }, description:'Each distinct thing she wants answered, reviewed or decided, one per item, in her own words.' },
+        context:{ type:'string', description:'The details she gave that belong to this section (her answers, numbers, examples, what she has tried), in her own words. Empty if none.' }
+      } } }
+    }
+  };
+  const EXTRACT_SYSTEM = 'You help Jessica Pinili (JP), who runs Woman Mastery HQ, prepare long-form audits for her members. '
+    + 'A member has sent in an audit request: pasted text, screenshots of a membership form, or both. Organise everything she sent into the audit so nothing is lost.\n\n'
+    + 'Sections: use the template section names you are given wherever her material fits them, spelled exactly as given. Add a new, short section only for a topic that fits none of them. Leave out sections that end up with no questions and no context.\n'
+    + 'Questions: list every distinct thing she wants JP to answer, review or decide, one per item, in her own words. Fix obvious typos only. Rephrase a form field or statement into a question only when needed to make the ask clear. Do not invent asks and do not answer them.\n'
+    + 'Context: under each section, keep the details she gave that relate to it (answers to form questions, numbers, examples, what she has tried), in her own words.\n'
+    + 'Links: every URL or social handle she included, with a short label. Read text in screenshots as carefully as typed text.';
+  async function claudeExtract(text, images, sectionNames) {
+    const { client, Anthropic } = await claudeClient();
+    const content = [];
+    images.forEach(d => { const m = /^data:(image\/[a-z+.-]+);base64,(.+)$/i.exec(d || ''); if (m) content.push({ type:'image', source:{ type:'base64', media_type:m[1], data:m[2] } }); });
+    content.push({ type:'text', text:'Template sections: ' + (sectionNames.length ? sectionNames.join(' | ') : '(none - create sections that fit her material)') + '\n\n<submission>\n' + (text.trim() || '(Her submission is in the screenshots above.)') + '\n</submission>' });
+    const base = { model:MODEL, max_tokens:32000, system:EXTRACT_SYSTEM, messages:[{ role:'user', content }], output_config:{ effort:'medium', format:{ type:'json_schema', schema:EXTRACT_SCHEMA } } };
+    let msg;
+    try {
+      msg = await client.beta.messages.stream({ ...base, betas:['server-side-fallback-2026-07-01'], fallbacks:'default' }).finalMessage();
+    } catch (e) {
+      if (e.status !== 400 || /credit/i.test(e.message || '')) throw new Error(claudeError(e, Anthropic));
+      try { msg = await client.messages.stream(base).finalMessage(); } catch (e2) { throw new Error(claudeError(e2, Anthropic)); }
+    }
+    if (msg.stop_reason === 'refusal') throw new Error('Claude could not process this submission. Try removing anything unusual and run it again.');
+    if (msg.stop_reason === 'max_tokens') throw new Error('This submission is too long to sort in one go. Try splitting it in two.');
+    const out = msg.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    try { return JSON.parse(out); } catch (e) { throw new Error('Claude replied in an unexpected format. Please try again.'); }
+  }
+  /* turn Claude's result into the shape newAudit() and mergeInto() use */
+  function fromClaude(r, raw) {
+    const secs = (r.sections || []).map(s => ({ title:(s.title || 'Untitled').trim(), asks:(s.questions || []).filter(q => q && q.trim()).map(q => askHTML(q.trim())), sub:(s.context || '').trim() })).filter(s => s.asks.length || s.sub);
+    const links = []; (r.links || []).forEach(L => { let u = (L.url || '').trim(); if (u.startsWith('@') && /instagram/i.test(L.label || '')) u = 'https://www.instagram.com/' + u.slice(1); if (u && !links.some(x => x.url === u)) links.push({ url:u, label:(L.label || '').trim() }); });
+    return { raw, member:(r.member_name || '').trim(), type:(r.audit_type || '').trim(), summary:(r.summary || '').trim(), links, sections:secs.length ? secs : null, qCount:secs.reduce((n, s) => n + s.asks.length, 0), ai:true };
+  }
+  function mergeInto(a, P) {
+    let added = 0, made = 0;
+    (P.sections || []).forEach(ps => {
+      let s = a.sections.find(x => x.title.trim().toLowerCase() === ps.title.toLowerCase());
+      if (!s) { s = newSection(ps.title); a.sections.push(s); made++; }
+      ps.asks.forEach(q => { const t = plainOf(q).trim().toLowerCase(); if (!s.asks.some(x => plainOf(x.text).trim().toLowerCase() === t)) { s.asks.push({ id:uid(), text:q, answer:'', done:false, open:false }); added++; } });
+      if (ps.sub && !plainOf(s.sub.text).includes(ps.sub.slice(0, 40))) s.sub.text = (s.sub.text ? s.sub.text + '\n\n' : '') + escH(ps.sub);
+    });
+    P.links.forEach(L => { if (!a.home.asked.links.some(x => x.url === L.url)) a.home.asked.links.push({ id:uid(), url:L.url, label:L.label }); });
+    if (!a.member && P.member) a.member = P.member;
+    if (P.summary && !plainOf(a.home.notes).includes(P.summary.slice(0, 40))) a.home.notes = '<strong>Summary</strong>\n' + escH(P.summary) + (a.home.notes ? '\n\n' + a.home.notes : '');
+    return { added, made };
+  }
+  async function sortWithClaude(holder, btn) {
+    if (!getKey()) { connectModal(() => sortWithClaude(holder, btn)); return; }
+    const a = A(), text = plainOf(holder.text);
+    if (!text.trim() && !holder.imgs.length) { toast('Paste her request or add screenshots first'); return; }
+    btn.disabled = true; btn.textContent = '\u2726 Claude is reading\u2026';
+    try {
+      const imgs = (await Promise.all(holder.imgs.map(imgSrc))).filter(Boolean);
+      const P = fromClaude(await claudeExtract(text, imgs, a.sections.map(s => s.title)), text);
+      const r = mergeInto(a, P); saveNow(); renderAll(true);
+      toast('\u2726 Added ' + r.added + ' question' + (r.added === 1 ? '' : 's') + (r.made ? ' and ' + r.made + ' new section' + (r.made === 1 ? '' : 's') : ''));
+    } catch (e) {
+      btn.disabled = false; btn.textContent = '\u2726 Sort with Claude';
+      modal('<div class="ad-eb">CLAUDE</div><h3>Could not <em>sort it.</em></h3><p class="ad-mnote" style="margin:0 0 18px">' + escH(e.message) + '</p><div class="ad-mrow"><button class="ad-pill" data-a="x">OK</button></div>', (m, c) => { m.querySelector('[data-a=x]').onclick = c; });
+    }
+  }
+  async function storeData(dataUrl) { const id = uid(); try { await IDB.put(id, dataUrl); imgCache.set('idb:' + id, dataUrl); return 'idb:' + id; } catch (e) { return dataUrl; } }
+
+  function connectModal(after) {
+    const has = !!getKey();
+    modal('<div class="ad-eb">SMART AUTOFILL</div><h3>Connect <em>Claude.</em></h3>'
+      + '<p class="ad-mnote" style="margin:0 0 14px">With Claude connected, New audit and \u201cSort with Claude\u201d read her pasted text and screenshots and fill in her name, the sections, her questions and her links for you.</p>'
+      + '<p class="ad-mnote" style="margin:0 0 16px">Paste a Claude API key from the Claude Console (platform.claude.com, API keys). It is saved only in this browser, never in the dashboard file, so you add it once on each computer you use.</p>'
+      + '<label>Claude API key<input class="ad-in" data-f="key" type="password" autocomplete="off" spellcheck="false" placeholder="' + (has ? 'A key is saved. Paste a new one to replace it.' : 'sk-ant-\u2026') + '"></label>'
+      + '<div class="ad-cmsg ad-mnote" style="margin:-4px 0 14px"></div>'
+      + '<div class="ad-mrow"><button class="ad-pill" data-a="save">Save and test</button>' + (has ? '<button class="ad-ghost" data-a="rm">Remove key</button>' : '') + '<button class="ad-ghost" data-a="x">Close</button></div>', (m, close) => {
+      const inp = m.querySelector('[data-f=key]'), msg = m.querySelector('.ad-cmsg');
+      m.querySelector('[data-a=x]').onclick = close;
+      const rm = m.querySelector('[data-a=rm]');
+      if (rm) rm.onclick = () => { localStorage.removeItem(CKEY); renderSide(); close(); toast('Claude disconnected'); };
+      const go = async () => {
+        const key = inp.value.trim() || getKey(); if (!key) { inp.focus(); return; }
+        msg.textContent = 'Checking the key\u2026';
+        try {
+          const { client } = await claudeClient(key);
+          await client.models.retrieve(MODEL);
+          localStorage.setItem(CKEY, key); renderSide(); close(); toast('Claude connected \u2713'); if (after) after();
+        } catch (e) { let A2 = null; try { A2 = await claudeSDK(); } catch (x) {} msg.textContent = claudeError(e, A2); }
+      };
+      m.querySelector('[data-a=save]').onclick = go;
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      setTimeout(() => inp.focus());
+    });
+  }
+
   /* ---------- autofill from pasted context ---------- */
   const KW = {
     'Positioning & message':['position', 'niche', 'messag', 'brand', 'who i help', 'who she helps', 'ideal client', 'buyer', 'known for', 'unique', 'differen', 'high performer', 'language'],
@@ -3322,14 +3468,14 @@
   };
   const CONTENT_W = ['content', 'reel', 'post', 'hook', 'caption', 'instagram', 'tiktok', 'carousel', 'follower', 'views', 'script', 'bio', 'youtube', 'video'];
   const BUSINESS_W = ['revenue', 'sales', 'pricing', 'price', 'team', 'system', 'profit', 'clients', 'income', 'process', 'launch', 'cash', 'hire', 'operations'];
-  const BULLET = /^\s*(?:[-*‚Ä¢‚ñ™‚ó¶‚Äì‚Äî>]|\d+[.)]|\(\d+\)|[a-h][.)])\s+/i;
+  const BULLET = /^\s*(?:[-*\u2022\u25aa\u25e6\u2013\u2014>]|\d+[.)]|\(\d+\)|[a-h][.)])\s+/i;
   function askHTML(t) { return escH(t).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>'); }
   function headingOf(line) {
     const t = line.trim(); if (!t || t.length > 70) return null;
     let m;
     if ((m = t.match(/^#{1,6}\s+(.+)/))) return m[1].replace(/[*:]+$/g, '').trim();
     if ((m = t.match(/^\*\*([^*]{2,60})\*\*:?$/))) return m[1].trim();
-    if (/^section\s+\d+/i.test(t)) return t.replace(/^section\s+\d+\s*[:.\-‚Äì‚Äî]?\s*/i, '').trim() || t;
+    if (/^section\s+\d+/i.test(t)) return t.replace(/^section\s+\d+\s*[:.\-\u2013\u2014]?\s*/i, '').trim() || t;
     if (BULLET.test(line) || /[?]$/.test(t)) return null;
     if (/[A-Z]{3}/.test(t) && t === t.toUpperCase() && t.split(/\s+/).length <= 8) { const s = t.toLowerCase().replace(/[:]+$/, ''); return s.charAt(0).toUpperCase() + s.slice(1); }
     if (/:$/.test(t) && t.split(/\s+/).length <= 8) return t.slice(0, -1).trim();
@@ -3352,7 +3498,7 @@
     text.split('\n').forEach(line => {
       const t = line.trim();
       if (!t) return;
-      if (!member && (m = t.match(/^(?:full name|first name|your name|member name|member|client name|client|name)\s*[:\-‚Äì]\s*(.{2,60})$/i))) { member = m[1].replace(/[*_]/g, '').trim(); return; }
+      if (!member && (m = t.match(/^(?:full name|first name|your name|member name|member|client name|client|name)\s*[:\-\u2013]\s*(.{2,60})$/i))) { member = m[1].replace(/[*_]/g, '').trim(); return; }
       if (!member && (m = t.match(/\b(?:i'm|i am|my name is|this is)\s+([A-Z][a-z]{1,20})\b/))) member = m[1];
       const h = headingOf(line);
       if (h) { cur = { title:h, qs:[], notes:[] }; blocks.push(cur); lastQ = null; return; }
@@ -3379,42 +3525,76 @@
 
   function newAuditModal() {
     if (S.audits.length >= MAX) { toast('You have ' + MAX + ' audits. Delete one to make room.'); return; }
-    modal('<div class="ad-eb">NEW AUDIT ¬∑ ' + (S.audits.length + 1) + ' OF ' + MAX + '</div><h3>Start a new <em>audit.</em></h3>'
+    const connected = !!getKey();
+    modal('<div class="ad-eb">NEW AUDIT \u00b7 ' + (S.audits.length + 1) + ' OF ' + MAX + '</div><h3>Start a new <em>audit.</em></h3>'
       + '<label>Member name<input class="ad-in" data-f="member" placeholder="e.g. Nikki"></label>'
-      + '<label>Audit name <span>(optional)</span><input class="ad-in" data-f="title" placeholder="e.g. Nikki ¬∑ Content audit, December"></label>'
-      + '<label>Paste any context <span>(optional): her submission, questions, notes, links</span><textarea class="ad-ta ctx" data-f="ctx" placeholder="Paste what she sent in. Headings become sections, each question or bullet becomes a question for you to answer, and links are saved on Home."></textarea></label>'
+      + '<label>Audit name <span>(optional)</span><input class="ad-in" data-f="title" placeholder="e.g. Nikki \u00b7 Content audit, December"></label>'
+      + '<label>Paste any context <span>(optional): her submission, questions, notes, links. You can paste screenshots here too.</span><textarea class="ad-ta ctx" data-f="ctx" placeholder="Paste what she sent in, or paste screenshots of her membership form."></textarea></label>'
+      + '<div class="ad-cimgs"></div>'
+      + '<div class="ad-aibar">' + (connected
+          ? '<label class="ad-aitoggle"><input type="checkbox" data-f="ai" checked> <b>\u2726 Sort it with Claude</b> <span>Claude reads your paste and screenshots and fills in her name, sections, questions and links.</span></label>'
+          : '<span><b>\u2726 Smart autofill:</b> connect Claude and it will read her text and screenshots and fill everything in for you.</span><button class="ad-ghost" data-a="connect">Connect Claude</button>')
+      + '</div>'
       + '<div class="ad-preview" hidden></div>'
       + '<div class="ad-mlab">Start from</div><div class="ad-tpls">'
       + Object.keys(TEMPLATES).map((k, i) => { const T = TEMPLATES[k]; return '<button class="ad-tpl' + (i ? '' : ' on') + '" data-t="' + k + '"><b>' + T.label + '</b><span>' + (k === 'blank' ? 'Add your own sections' : T.sections.length + ' sections ready to fill') + '</span></button>'; }).join('')
-      + '</div><div class="ad-mrow"><button class="ad-pill" data-a="go">Create audit</button><button class="ad-ghost" data-a="x">Cancel</button></div>', (m, close) => {
+      + '</div><div class="ad-mrow"><button class="ad-pill" data-a="go">Create audit</button><button class="ad-ghost" data-a="x">Cancel</button><span class="ad-hint" data-err style="color:#A2122A"></span></div>', (m, close) => {
       m.querySelector('.ad-mcard').classList.add('wide');
-      let tpl = 'content', tplPicked = false, nameTyped = false, P = null, t = null;
+      let tpl = 'content', tplPicked = false, nameTyped = false, P = null, t = null, busy = false;
+      const imgs = [];
       const mem = m.querySelector('[data-f=member]'), ctx = m.querySelector('[data-f=ctx]'), pv = m.querySelector('.ad-preview');
+      const ai = m.querySelector('[data-f=ai]'), err = m.querySelector('[data-err]'), goB = m.querySelector('[data-a=go]'), cimgs = m.querySelector('.ad-cimgs');
+      const useAI = () => !!(ai && ai.checked && getKey());
       const markTpl = () => m.querySelectorAll('.ad-tpl').forEach(x => x.classList.toggle('on', x.dataset.t === tpl));
       mem.addEventListener('input', () => { nameTyped = !!mem.value.trim(); });
+      const drawImgs = () => {
+        cimgs.innerHTML = '';
+        imgs.forEach((d, i) => { const w = el('div', 'ad-cimg', '<img alt=""><button title="Remove">\u00d7</button>'); w.querySelector('img').src = d; w.querySelector('button').onclick = () => { imgs.splice(i, 1); drawImgs(); update(); }; cimgs.appendChild(w); });
+      };
+      const addFiles = async files => { for (const f of files.filter(x => x.type.startsWith('image/'))) { try { imgs.push(await shrink(f)); } catch (e) {} } drawImgs(); update(); };
       const update = () => {
         const raw = ctx.value.trim();
-        if (!raw) { P = null; pv.hidden = true; if (!nameTyped) mem.value = ''; return; }
-        if (!tplPicked) { tpl = parseContext(raw).guess; markTpl(); }
-        P = parseContext(raw, tpl);
-        if (!nameTyped) mem.value = P.member || '';
-        const how = P.mode === 'headings' ? 'Sections made from the headings in your paste.' : P.mode === 'routed' ? 'Her questions are sorted into the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections by topic.' : 'No questions found, so your paste goes into ‚ÄúWhat she asked‚Äù on Home and the sections start empty.';
+        if (!raw && !imgs.length) { P = null; pv.hidden = true; if (!nameTyped) mem.value = ''; return; }
+        if (raw && !tplPicked) { tpl = parseContext(raw).guess; markTpl(); }
+        P = raw ? parseContext(raw, tpl) : null;
+        if (!nameTyped) mem.value = (P && P.member) || '';
         pv.hidden = false;
-        pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">' + (P.member ? 'Member: <b>' + escH(P.member) + '</b> ¬∑ ' : '') + P.qCount + ' question' + (P.qCount === 1 ? '' : 's') + ' ¬∑ ' + P.links.length + ' link' + (P.links.length === 1 ? '' : 's') + (tplPicked ? '' : ' ¬∑ looks like a <b>' + TEMPLATES[tpl].label.toLowerCase() + '</b>') + '<br>' + how + ' Everything you paste is also kept on Home.</div>'
+        if (useAI()) {
+          pv.innerHTML = '<div class="ad-eb">\u2726 CLAUDE WILL SORT THIS</div><div class="pv-sum">When you click Create, Claude reads ' + [raw ? 'your pasted text' : '', imgs.length ? imgs.length + ' screenshot' + (imgs.length === 1 ? '' : 's') : ''].filter(Boolean).join(' and ') + ' and fills in her name, the sections, her questions, her details under ASK JP audit, and her links. It uses the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections where they fit. Everything you paste is also kept on Home.</div>';
+          return;
+        }
+        if (!P) { pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">Your screenshots will be saved under \u201cWhat she asked\u201d on Home. Connect Claude to have them read and sorted into sections automatically.</div>'; return; }
+        const how = P.mode === 'headings' ? 'Sections made from the headings in your paste.' : P.mode === 'routed' ? 'Her questions are sorted into the ' + TEMPLATES[tpl].label.toLowerCase() + ' sections by topic.' : 'No questions found, so your paste goes into \u201cWhat she asked\u201d on Home and the sections start empty.';
+        pv.innerHTML = '<div class="ad-eb">AUTOFILL PREVIEW</div><div class="pv-sum">' + (P.member ? 'Member: <b>' + escH(P.member) + '</b> \u00b7 ' : '') + P.qCount + ' question' + (P.qCount === 1 ? '' : 's') + ' \u00b7 ' + P.links.length + ' link' + (P.links.length === 1 ? '' : 's') + (tplPicked ? '' : ' \u00b7 looks like a <b>' + TEMPLATES[tpl].label.toLowerCase() + '</b>') + '<br>' + how + ' Everything you paste is also kept on Home.</div>'
           + (P.sections ? '<ul>' + P.sections.map(s => '<li><b>' + escH(s.title) + '</b><span>' + s.asks.length + ' question' + (s.asks.length === 1 ? '' : 's') + '</span></li>').join('') + '</ul>' : '');
       };
       ctx.addEventListener('input', () => { clearTimeout(t); t = setTimeout(update, 150); });
       ctx.addEventListener('keydown', e => e.stopPropagation());
+      m.addEventListener('paste', e => { const fs = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith('image/')); if (fs.length) { e.preventDefault(); addFiles(fs); } });
+      ctx.addEventListener('dragover', e => { if ([...(e.dataTransfer.types || [])].includes('Files')) e.preventDefault(); });
+      ctx.addEventListener('drop', e => { const fs = [...e.dataTransfer.files]; if (fs.length) { e.preventDefault(); addFiles(fs); } });
+      if (ai) ai.addEventListener('change', update);
+      const cb = m.querySelector('[data-a=connect]'); if (cb) cb.onclick = () => { close(); connectModal(newAuditModal); };
       m.querySelectorAll('.ad-tpl').forEach(b => b.onclick = () => { tpl = b.dataset.t; tplPicked = true; markTpl(); update(); });
-      m.querySelector('[data-a=x]').onclick = close;
-      const goF = () => {
-        clearTimeout(t); update();
-        const a = newAudit(mem.value.trim(), m.querySelector('[data-f=title]').value.trim(), tpl, P);
-        S.audits.push(a); S.cur = S.audits.length - 1; saveNow(); close(); renderAll();
-        toast(P && P.qCount ? 'Audit created with ' + P.qCount + ' questions filled in' : 'Audit created');
+      m.querySelector('[data-a=x]').onclick = () => { if (!busy) close(); };
+      const goF = async () => {
+        if (busy) return;
+        clearTimeout(t); update(); err.textContent = '';
+        let use = P;
+        if (useAI() && (ctx.value.trim() || imgs.length)) {
+          busy = true; goB.textContent = '\u2726 Claude is reading\u2026'; goB.disabled = true;
+          try { use = fromClaude(await claudeExtract(ctx.value, imgs, TEMPLATES[tpl].sections.filter(() => tpl !== 'blank')), ctx.value.trim()); }
+          catch (e) { busy = false; goB.disabled = false; goB.textContent = 'Create audit'; err.textContent = e.message + ' You can untick Claude to create it with basic sorting.'; return; }
+        }
+        const a = newAudit(nameTyped ? mem.value.trim() : ((use && use.member) || mem.value.trim()), m.querySelector('[data-f=title]').value.trim(), tpl, use);
+        if (use && use.ai) { if (use.type) a.type = use.type; if (use.summary) a.home.notes = '<strong>Summary</strong>\n' + escH(use.summary); a.home.asked.links = use.links.map(L => ({ id:uid(), url:L.url, label:L.label })); }
+        for (const d of imgs) a.home.asked.imgs.push(await storeData(d));
+        S.audits.push(a); S.cur = S.audits.length - 1; saveNow(); busy = false; close(); renderAll();
+        const q = use ? use.qCount : 0;
+        toast(use && use.ai ? '\u2726 Claude filled in ' + q + ' question' + (q === 1 ? '' : 's') + (use.sections ? ' across ' + use.sections.length + ' sections' : '') : q ? 'Audit created with ' + q + ' questions filled in' : 'Audit created');
       };
-      m.querySelector('[data-a=go]').onclick = goF;
-      m.querySelectorAll('input').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') goF(); }));
+      goB.onclick = goF;
+      m.querySelectorAll('input.ad-in').forEach(i => i.addEventListener('keydown', e => { if (e.key === 'Enter') goF(); }));
       setTimeout(() => mem.focus());
     });
   }
@@ -3463,18 +3643,18 @@
     closePop();
     const total = a.sections.length + 1, maps = [], imgWaits = [];
     const ov = el('div', 'ad-print'); ov.id = 'adPrint';
-    ov.innerHTML = '<div class="ad-pbar"><div><div class="ad-eb" style="color:#f2c6d0">EXPORT PREVIEW</div><div class="t">' + escH(auditName(a)) + ' ¬∑ ' + total + ' page' + (total === 1 ? '' : 's') + '</div></div><span style="flex:1"></span><span class="ad-hint" style="color:#c9b3b5">In the print window, set Destination to ‚ÄúSave as PDF‚Äù.</span><button class="ad-pill light" data-p="print">Save as PDF</button><button class="ad-ghost" data-p="close">Close</button></div><div class="ad-pages"></div>';
+    ov.innerHTML = '<div class="ad-pbar"><div><div class="ad-eb" style="color:#f2c6d0">EXPORT PREVIEW</div><div class="t">' + escH(auditName(a)) + ' \u00b7 ' + total + ' page' + (total === 1 ? '' : 's') + '</div></div><span style="flex:1"></span><span class="ad-hint" style="color:#c9b3b5">In the print window, set Destination to \u201cSave as PDF\u201d.</span><button class="ad-pill light" data-p="print">Save as PDF</button><button class="ad-ghost" data-p="close">Close</button></div><div class="ad-pages"></div>';
     const pages = ov.querySelector('.ad-pages');
     const has = h => plainOf(h).trim();
     const block = (title, inner) => { const b = el('div', 'ad-pblock', '<h2>' + title + '</h2>'); if (typeof inner === 'string') b.insertAdjacentHTML('beforeend', inner); else b.appendChild(inner); return b; };
     const text = h => '<div class="ad-ptext">' + (h || '') + '</div>';
-    const linksHTML = links => links && links.length ? '<div class="ad-plinks">' + links.map(L => '<a href="' + escH(normUrl(L.url)) + '">‚Üó ' + escH(L.label ? L.label + ' ¬∑ ' + L.url : L.url) + '</a>').join('') + '</div>' : '';
+    const linksHTML = links => links && links.length ? '<div class="ad-plinks">' + links.map(L => '<a href="' + escH(normUrl(L.url)) + '">\u2197 ' + escH(L.label ? L.label + ' \u00b7 ' + L.url : L.url) + '</a>').join('') + '</div>' : '';
     const imgsEl = refs => { const g = el('div', 'ad-pimgs'); refs.forEach(ref => { const im = el('img'); g.appendChild(im); imgWaits.push(imgSrc(ref).then(src => new Promise(r => { if (!src) return r(); im.onload = im.onerror = r; im.src = src; }))); }); return g; };
     const sentBlock = (title, h) => { if (!has(h.text) && !h.links.length && !h.imgs.length) return null; const w = el('div'); if (has(h.text)) w.insertAdjacentHTML('beforeend', text(h.text)); if (h.imgs.length) w.appendChild(imgsEl(h.imgs)); w.insertAdjacentHTML('beforeend', linksHTML(h.links)); return block(title, w); };
     const mapBlock = (title, map) => { if (!map || map.nodes.length < 2) return null; const host = el('div', 'ad-pmap'); maps.push([host, map]); return block(title, host); };
     const page = (num, label) => {
       const p = el('div', 'ad-ppage');
-      p.innerHTML = '<div class="ad-pband"><img src="' + LOGO + '" alt=""><div><div class="bt">WOMAN MASTERY HQ‚Ñ¢ ¬∑ AUDIT</div><div class="bh">' + escH((a.type || 'Audit').toUpperCase()) + ' FOR <em>' + escH(a.member || 'you') + '</em></div></div><div class="pg">PAGE ' + pad(num) + ' / ' + pad(total) + '<br>' + escH(label) + '</div></div>';
+      p.innerHTML = '<div class="ad-pband"><img src="' + LOGO + '" alt=""><div><div class="bt">WOMAN MASTERY HQ\u2122 \u00b7 AUDIT</div><div class="bh">' + escH((a.type || 'Audit').toUpperCase()) + ' FOR <em>' + escH(a.member || 'you') + '</em></div></div><div class="pg">PAGE ' + pad(num) + ' / ' + pad(total) + '<br>' + escH(label) + '</div></div>';
       p.body = el('div'); p.appendChild(p.body);
       p.appendChild(el('footer', 'ad-pfoot', copyHTML()));
       return p;
@@ -3483,12 +3663,12 @@
 
     /* Home */
     const hp = page(1, 'HOME');
-    hp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">YOUR AUDIT, <em>' + escH(a.member || 'you') + '.</em></div><div class="ad-pmeta">' + escH(a.type || 'Audit') + ' ¬∑ ' + new Date(a.created).toLocaleDateString('en-AU', { day:'numeric', month:'long', year:'numeric' }) + '</div>');
+    hp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">YOUR AUDIT, <em>' + escH(a.member || 'you') + '.</em></div><div class="ad-pmeta">' + escH(a.type || 'Audit') + ' \u00b7 ' + new Date(a.created).toLocaleDateString('en-AU', { day:'numeric', month:'long', year:'numeric' }) + '</div>');
     add(hp, sentBlock('WHAT YOU <em>asked.</em>', a.home.asked));
     if (has(a.home.notes)) add(hp, block('MY <em>notes.</em>', text(a.home.notes)));
     const pris = a.home.priorities.filter(p => has(p.t));
     if (pris.length) add(hp, block('TOP <em>priorities.</em>', pris.map((p, i) => '<div class="ad-ppri"><span class="n">' + (i + 1) + '.</span><div class="ad-ptext">' + p.t + '</div></div>').join('')));
-    if (a.sections.length) add(hp, block('AUDIT <em>sections.</em>', '<ul class="ad-psecs">' + a.sections.map((s, i) => { const pr = prog(s); return '<li>' + pad(i + 1) + ' ¬∑ ' + escH(s.title) + '<span>PAGE ' + pad(i + 2) + (pr.n ? ' ¬∑ ' + pr.d + '/' + pr.n + ' ANSWERED' : '') + '</span></li>'; }).join('') + '</ul>'));
+    if (a.sections.length) add(hp, block('AUDIT <em>sections.</em>', '<ul class="ad-psecs">' + a.sections.map((s, i) => { const pr = prog(s); return '<li>' + pad(i + 1) + ' \u00b7 ' + escH(s.title) + '<span>PAGE ' + pad(i + 2) + (pr.n ? ' \u00b7 ' + pr.d + '/' + pr.n + ' ANSWERED' : '') + '</span></li>'; }).join('') + '</ul>'));
     add(hp, mapBlock('BIG PICTURE <em>map.</em>', a.home.map));
     pages.appendChild(hp);
 
@@ -3496,7 +3676,7 @@
     a.sections.forEach((s, i) => {
       const sp = page(i + 2, 'SECTION ' + pad(i + 1) + ' OF ' + pad(a.sections.length));
       const pr = prog(s);
-      sp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">' + titleHTML(s.title) + '</div><div class="ad-pmeta">Section ' + pad(i + 1) + (pr.n ? ' ¬∑ ' + pr.d + ' of ' + pr.n + ' answered' : '') + '</div>');
+      sp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">' + titleHTML(s.title) + '</div><div class="ad-pmeta">Section ' + pad(i + 1) + (pr.n ? ' \u00b7 ' + pr.d + ' of ' + pr.n + ' answered' : '') + '</div>');
       if (s.asks.length) add(sp, block('WHAT YOU NEED <em>from me.</em>', s.asks.map((q, j) => '<div class="ad-pq"><span class="n">' + pad(j + 1) + '</span><div class="b"><div class="qrow"><div class="q">' + (q.text || '') + '</div><span class="chip' + (q.done ? ' done' : '') + '">' + (q.done ? 'Answered' : 'Open') + '</span></div>' + (has(q.answer) ? '<div class="a ad-ptext">' + q.answer + '</div>' : '') + '</div></div>').join('')));
       add(sp, sentBlock('ASK JP <em>audit.</em>', s.sub));
       add(sp, mapBlock('WMHQ MIND <em>mapping.</em>', s.map));
@@ -3509,7 +3689,7 @@
     ov.querySelector('[data-p=close]').onclick = () => ov.remove();
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
     ov.querySelector('[data-p=print]').onclick = async () => {
-      const b = ov.querySelector('[data-p=print]'); b.textContent = 'Preparing‚Ä¶';
+      const b = ov.querySelector('[data-p=print]'); b.textContent = 'Preparing\u2026';
       await Promise.all(imgWaits);
       if (document.fonts) await document.fonts.ready;
       b.textContent = 'Save as PDF';
@@ -3528,7 +3708,7 @@
     view.classList.toggle('ad-present', present);
     if (present && view.requestFullscreen && !document.fullscreenElement) view.requestFullscreen().catch(() => {});
     if (!present && document.fullscreenElement === view) document.exitFullscreen().catch(() => {});
-    const b = view.querySelector('[data-v=present]'); if (b) b.textContent = present ? 'Exit present' : 'Present ‚ñ∏';
+    const b = view.querySelector('[data-v=present]'); if (b) b.textContent = present ? 'Exit present' : 'Present \u25b8';
     renderSide();
   }
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && present) togglePresent(false); });
@@ -3553,12 +3733,12 @@
       + '<button class="ad-mb" data-m="idea" title="Add a free-standing idea">+ Idea</button>'
       + '<button class="ad-mb" data-m="branch" title="Add a branch to the selected idea (Tab)">+ Branch</button>'
       + '<span class="ad-msep"></span><span class="ad-msw">' + COLORS.map(c => '<button class="ad-sw" data-c="' + c + '" title="Colour the selected idea" style="background:' + SWATCH[c] + '"></button>').join('') + '</span><span class="ad-msep"></span>'
-      + '<button class="ad-mb strong" data-m="tidy" title="Snap everything into a tidy mind map">‚ú¶ Tidy up</button>'
-      + '<button class="ad-mb" data-m="undo" title="Undo (‚åò/Ctrl + Z)">Undo</button>'
+      + '<button class="ad-mb strong" data-m="tidy" title="Snap everything into a tidy mind map">\u2726 Tidy up</button>'
+      + '<button class="ad-mb" data-m="undo" title="Undo (\u2318/Ctrl + Z)">Undo</button>'
       + '<button class="ad-mb" data-m="del" title="Delete the selected idea or line (Delete)">Delete</button></div>'
       + '<div class="ad-mapvp"><div class="ad-mapworld"><svg class="ad-mapedges" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20000 20000)"><g class="e"></g><g class="g"></g><g class="t"></g></g></svg><div class="ad-mapnodes"></div></div>'
-      + '<div class="ad-maphint ad-edit">Double-click to add ¬∑ <b>Tab</b> branch ¬∑ <b>Enter</b> sibling ¬∑ drag the dot to connect ¬∑ <b>‚åò/Ctrl + scroll</b> zoom</div>'
-      + '<div class="ad-mapzoom"><button data-z="-" title="Zoom out">‚àí</button><span class="zv">100%</span><button data-z="+" title="Zoom in">+</button><button data-z="fit" title="Fit everything">Fit</button><button data-z="full" title="Expand to full screen">‚§¢</button></div></div>';
+      + '<div class="ad-maphint ad-edit">Double-click to add \u00b7 <b>Tab</b> branch \u00b7 <b>Enter</b> sibling \u00b7 drag the dot to connect \u00b7 <b>\u2318/Ctrl + scroll</b> zoom</div>'
+      + '<div class="ad-mapzoom"><button data-z="-" title="Zoom out">\u2212</button><span class="zv">100%</span><button data-z="+" title="Zoom in">+</button><button data-z="fit" title="Fit everything">Fit</button><button data-z="full" title="Expand to full screen">\u2922</button></div></div>';
     const vp = host.querySelector('.ad-mapvp'), world = host.querySelector('.ad-mapworld'), nodesEl = host.querySelector('.ad-mapnodes');
     const gE = host.querySelector('g.e'), gG = host.querySelector('g.g'), gT = host.querySelector('g.t'), zv = host.querySelector('.zv');
     let v = map.view ? { ...map.view } : { x:0, y:0, k:1 }, needFit = !map.view;
@@ -3846,7 +4026,7 @@
     };
     api.addIdea = text => { const root = map.nodes.find(n => n.root); return root ? addChild(root.id, text, false) : addFree(text, false); };
     api.isFull = () => host.classList.contains('full');
-    api.full = on => { host.classList.toggle('full', on); const b = host.querySelector('[data-z=full]'); b.textContent = on ? '‚úï' : '‚§¢'; b.title = on ? 'Close full screen (Esc)' : 'Expand to full screen'; requestAnimationFrame(fit); };
+    api.full = on => { host.classList.toggle('full', on); const b = host.querySelector('[data-z=full]'); b.textContent = on ? '\u2715' : '\u2922'; b.title = on ? 'Close full screen (Esc)' : 'Expand to full screen'; requestAnimationFrame(fit); };
 
     renderAll(); applyView();
     requestAnimationFrame(() => { renderEdges(); if (needFit) { needFit = false; fit(); } });
