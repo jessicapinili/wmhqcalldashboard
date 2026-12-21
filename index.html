@@ -2483,7 +2483,25 @@
   .ad-pbar { position:sticky; top:0; z-index:2; display:flex; align-items:center; gap:14px; padding:14px 26px; background:#36060b; color:#fff; }
   .ad-pbar .t { font-weight:700; font-size:15px; margin-top:3px; }
   .ad-pbar .ad-pill.light { background:#f2c6d0; color:#36060b; }
-  .ad-pages { display:flex; flex-direction:column; align-items:center; gap:28px; padding:30px 20px 60px; }
+  .ad-pages { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:28px; padding:30px 20px 60px; }
+  .ad-pwrap { display:flex; align-items:flex-start; }
+  .ad-psel { position:sticky; top:66px; flex-shrink:0; width:270px; max-height:calc(100vh - 66px); overflow-y:auto; background:#fff; border-right:1px solid #e6d2d6; padding:20px 18px 40px; color:#2e2223; }
+  .ad-psel > .ad-eb { margin-bottom:14px; }
+  .ad-psg { margin-bottom:20px; }
+  .ad-psh { display:flex; align-items:center; justify-content:space-between; font-family:var(--mono); font-size:9.5px; letter-spacing:2px; color:#A2122A; padding-bottom:8px; margin-bottom:6px; border-bottom:1px solid #f2dde2; }
+  .ad-psh button { border:none; background:none; color:#8a7a7c; font-family:var(--mono); font-size:9px; letter-spacing:1.5px; text-transform:uppercase; cursor:pointer; padding:2px 4px; }
+  .ad-psh button:hover { color:#A2122A; }
+  .ad-pcb { display:flex; gap:9px; align-items:flex-start; padding:6px 4px; font-size:13px; line-height:1.35; cursor:pointer; border-radius:8px; }
+  .ad-pcb:hover { background:#fcf2f5; }
+  .ad-pcb input { accent-color:#A2122A; margin-top:2px; flex-shrink:0; }
+  .ad-pcb.sec { font-weight:600; }
+  .ad-pcb.is-empty { color:#b5a6a8; cursor:default; }
+  .ad-pcb.is-empty:hover { background:none; }
+  .ad-pcb i { font-style:normal; font-family:var(--mono); font-size:8.5px; letter-spacing:1px; text-transform:uppercase; }
+  .ad-psp { margin:0 0 6px 22px; border-left:1px solid #f2dde2; padding-left:6px; }
+  .ad-psp .ad-pcb { font-size:12px; padding:4px; }
+  .ad-pnone { margin-top:80px; color:#6b5c5c; font-size:15px; }
+  .ad-pbar .ad-pill:disabled { opacity:.45; cursor:not-allowed; }
   .ad-ppage { page:adpage; width:794px; min-height:1123px; background:#fff; box-shadow:0 10px 40px rgba(39,7,7,.18); padding:40px 46px 30px; display:flex; flex-direction:column; color:#2e2223; }
   .ad-pband { background:#36060b; border-radius:16px; padding:22px 26px; display:flex; align-items:center; gap:18px; }
   .ad-pband img { width:62px; height:auto; }
@@ -2531,6 +2549,8 @@
     body.ad-printing .ad-print { position:static !important; overflow:visible !important; background:#fff !important; }
     body.ad-printing .ad-pbar { display:none !important; }
     body.ad-printing .ad-pages { display:block; padding:0; }
+    body.ad-printing .ad-psel { display:none !important; }
+    body.ad-printing .ad-pwrap { display:block; }
     body.ad-printing .ad-ppage { width:auto; min-height:0; box-shadow:none; padding:0; margin:0; break-after:page; page-break-after:always; }
     body.ad-printing:not(.ad-pmargin) .ad-ppage { min-height:262mm; }
     body.ad-printing.ad-pmargin .ad-pfoot { display:none !important; }
@@ -2693,6 +2713,13 @@
   /* submission */
   .ad-subbox { padding:22px 26px; margin-top:22px; }
   .ad-subbox.dropping { border-color:#A2122A; box-shadow:0 0 0 3px rgba(162,18,42,.12); }
+  .ad-ask.dropping { background:#fcf2f5; box-shadow:inset 0 0 0 2px #A2122A; border-radius:12px; }
+  .ad-qshots { margin-bottom:16px; }
+  .ad-qshots .ad-imgs { margin-top:8px; }
+  .ad-icount { font-family:var(--mono); font-size:10px; letter-spacing:1px; color:#A2122A; white-space:nowrap; align-self:center; }
+  .ad-icount:empty { display:none; }
+  .ad-shotb { display:inline-flex; align-items:center; cursor:pointer; }
+  .ad-pq .ad-pimgs { margin-top:10px; }
   .ad-imgs { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; margin-top:16px; }
   .ad-imgs:empty { display:none; }
   .ad-img { position:relative; border-radius:12px; overflow:hidden; border:1px solid #f0e2e5; background:#faf5f6; aspect-ratio:4/3; }
@@ -3260,7 +3287,7 @@
   function deleteSection(idx) {
     const a = A(), s = a.sections[idx]; if (!s) return;
     a.sections.splice(idx, 1);
-    s.sub.imgs.forEach(ref => { if (ref.startsWith('idb:') && !refUsed(ref)) IDB.del(ref.slice(4)).catch(() => {}); });
+    [].concat(s.sub.imgs, ...s.asks.map(q => q.imgs || [])).forEach(ref => { if (ref.startsWith('idb:') && !refUsed(ref)) IDB.del(ref.slice(4)).catch(() => {}); });
     a.page = 'home'; save(); renderAll(); toast('Section deleted');
   }
   function renameTitle(th, s) {
@@ -3301,11 +3328,22 @@
       const txt = field('div', 'ad-ask-txt', a.text, 'Type ' + refName(A()) + '\u2019s question\u2026', v => a.text = v, { rich:true }); txt.dataset.refph = 'Type {n}\u2019s question\u2026';
       const chip = el('span', 'ad-chip'), chev = el('span', 'ad-chev', CHEV);
       const body = el('div', 'ad-ask-b');
+      a.imgs = a.imgs || [];
+      const icount = el('span', 'ad-icount'); icount.title = 'Screenshots on this question';
+      const qShots = el('div', 'ad-qshots'), qImgs = imgsBlock(a), baseDraw = qImgs.draw;
+      qShots.append(el('div', 'ad-eb', 'Screenshots'), qImgs);
+      const shotUpd = () => { qShots.hidden = !a.imgs.length; icount.textContent = a.imgs.length ? '\u25a3 ' + a.imgs.length : ''; };
+      qImgs.draw = () => { baseDraw(); shotUpd(); };
+      const openQ = () => { if (!a.open) { a.open = true; r.classList.add('open'); save(); } };
+      r.imgTarget = { holder:a, wrap:qImgs, open:openQ };
+      ['dragenter', 'dragover'].forEach(t => r.addEventListener(t, e => { if ([...(e.dataTransfer.types || [])].includes('Files')) { e.preventDefault(); e.stopPropagation(); r.classList.add('dropping'); } }));
+      r.addEventListener('dragleave', e => { if (!r.contains(e.relatedTarget)) r.classList.remove('dropping'); });
+      r.addEventListener('drop', e => { const fs = [...e.dataTransfer.files]; if (!fs.length) return; e.preventDefault(); e.stopPropagation(); r.classList.remove('dropping'); openQ(); addImgs(a, fs, qImgs); });
       const ans = field('div', 'ad-ans', a.answer, 'Type your answer\u2026 (select text to bold it)', v => { a.answer = v; chipUpd(); }, { rich:true });
       const chipUpd = () => { const dr = plainOf(a.answer).trim(); chip.textContent = a.done ? 'Answered' : dr ? 'Drafted' : 'To answer'; chip.className = 'ad-chip ' + (a.done ? 'done' : dr ? 'draft' : ''); };
       const setDone = d => { a.done = d; r.classList.toggle('done', d); mark.textContent = d ? 'Mark not answered' : 'Mark answered \u2713'; chipUpd(); cnt(); save(); refreshCounts(); };
       tick.onclick = e => { e.stopPropagation(); setDone(!a.done); };
-      h.append(tick, num, txt, chip, chev);
+      h.append(tick, num, txt, icount, chip, chev);
       h.onclick = e => { if (e.target.closest('.ad-rte,.ad-tick')) return; a.open = !a.open; r.classList.toggle('open', a.open); save(); if (a.open) setTimeout(() => ans.focus()); };
       const acts = el('div', 'ad-ask-acts ad-edit');
       const mark = el('button', 'ad-pill', a.done ? 'Mark not answered' : 'Mark answered \u2713'); mark.onclick = () => setDone(!a.done);
@@ -3323,10 +3361,12 @@
       const up = el('button', 'ad-ghost', '\u2191'); up.title = 'Move up'; up.onclick = () => { if (i) { sec.asks.splice(i - 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
       const dn = el('button', 'ad-ghost', '\u2193'); dn.title = 'Move down'; dn.onclick = () => { if (i < sec.asks.length - 1) { sec.asks.splice(i + 1, 0, sec.asks.splice(i, 1)[0]); draw(); save(); } };
       const del = el('button', 'ad-ghost', 'Delete');
-      twoTap(del, 'Delete', 'Tap again', () => { sec.asks.splice(i, 1); draw(); save(); refreshCounts(); });
-      acts.append(mark, toMap, up, dn, del);
-      body.append(el('div', 'ad-eb', 'My answer'), ans, acts);
-      r.append(h, body); chipUpd();
+      twoTap(del, 'Delete', 'Tap again', () => { const gone = sec.asks.splice(i, 1)[0]; draw(); save(); refreshCounts(); (gone.imgs || []).forEach(ref => { if (ref.startsWith('idb:') && !refUsed(ref)) IDB.del(ref.slice(4)).catch(() => {}); }); });
+      const shotB = el('label', 'ad-ghost ad-shotb', '+ Screenshot<input type="file" accept="image/*" multiple hidden>'); shotB.title = 'Upload screenshots, drag them onto this question, or paste with \u2318/Ctrl + V';
+      shotB.querySelector('input').onchange = ev => { addImgs(a, [...ev.target.files], qImgs); ev.target.value = ''; };
+      acts.append(mark, shotB, toMap, up, dn, del);
+      body.append(qShots, el('div', 'ad-eb', 'My answer'), ans, acts);
+      r.append(h, body); chipUpd(); shotUpd();
       if (focusId === a.id) setTimeout(() => txt.focus());
       return r;
     };
@@ -3374,13 +3414,18 @@
     for (const f of files) { try { holder.imgs.push(await storeImg(f)); } catch (e) {} }
     wrap.draw(); save(); toast(files.length === 1 ? 'Screenshot added' : files.length + ' screenshots added');
   }
-  const allImgs = a => [].concat(a.home.asked.imgs, ...a.sections.map(s => s.sub.imgs));
+  const allImgs = a => [].concat(a.home.asked.imgs, ...a.sections.map(s => s.sub.imgs), ...a.sections.map(s => [].concat(...s.asks.map(q => q.imgs || []))));
   function refUsed(ref) { return S.audits.some(a => allImgs(a).includes(ref)); }
+  let lastAsk = null;
+  document.addEventListener('pointerdown', e => { if (!view.contains(e.target)) return; lastAsk = e.target.closest ? e.target.closest('.ad-ask') : null; }, true);
   document.addEventListener('paste', e => {
-    if (view.classList.contains('hidden') || !curSub) return;
+    if (view.classList.contains('hidden')) return;
     if (e.target.closest && e.target.closest('.ad-modal')) return;
     const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith('image/'));
     if (!files.length) return;
+    const q = (e.target.closest && e.target.closest('.ad-ask')) || (lastAsk && lastAsk.isConnected ? lastAsk : null);
+    if (q && q.imgTarget) { e.preventDefault(); q.imgTarget.open(); addImgs(q.imgTarget.holder, files, q.imgTarget.wrap); return; }
+    if (!curSub) return;
     e.preventDefault(); addImgs(curSub.holder, files, curSub.wrap);
   });
 
@@ -3774,10 +3819,10 @@
     const a = A(); if (!a) return;
     if (saveT) saveNow();
     closePop();
-    const total = a.sections.length + 1, maps = [], imgWaits = [];
+    let maps = [], imgWaits = [], total = 0;
     const ov = el('div', 'ad-print'); ov.id = 'adPrint';
-    ov.innerHTML = '<div class="ad-pbar"><div><div class="ad-eb" style="color:#f2c6d0">EXPORT PREVIEW</div><div class="t">' + escH(auditName(a)) + ' \u00b7 ' + total + ' page' + (total === 1 ? '' : 's') + '</div></div><span style="flex:1"></span><span class="ad-hint" style="color:#c9b3b5">In the print window, set Destination to \u201cSave as PDF\u201d.</span><button class="ad-pill light" data-p="print">Save as PDF</button><button class="ad-ghost" data-p="close">Close</button></div><div class="ad-pages"></div>';
-    const pages = ov.querySelector('.ad-pages');
+    ov.innerHTML = '<div class="ad-pbar"><div><div class="ad-eb" style="color:#f2c6d0">EXPORT PREVIEW</div><div class="t">' + escH(auditName(a)) + ' \u00b7 <span class="pcount"></span></div></div><span style="flex:1"></span><span class="ad-hint" style="color:#c9b3b5">In the print window, set Destination to \u201cSave as PDF\u201d.</span><button class="ad-pill light" data-p="print">Save as PDF</button><button class="ad-ghost" data-p="close">Close</button></div><div class="ad-pwrap"><aside class="ad-psel"></aside><div class="ad-pages"></div></div>';
+    const pages = ov.querySelector('.ad-pages'), selBox = ov.querySelector('.ad-psel');
     const has = h => plainOf(h).trim();
     const block = (title, inner) => { const b = el('div', 'ad-pblock', '<h2>' + title + '</h2>'); if (typeof inner === 'string') b.insertAdjacentHTML('beforeend', inner); else b.appendChild(inner); return b; };
     const text = h => '<div class="ad-ptext">' + (h || '') + '</div>';
@@ -3794,35 +3839,92 @@
     };
     const add = (p, b) => { if (b) p.body.appendChild(b); };
 
-    /* Home */
-    const hp = page(1, 'HOME');
-    hp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">YOUR AUDIT, <em>' + escH(a.member || 'you') + '.</em></div><div class="ad-pmeta">' + escH(a.type || 'Audit') + ' \u00b7 ' + new Date(a.created).toLocaleDateString('en-AU', { day:'numeric', month:'long', year:'numeric' }) + '</div>');
-    add(hp, sentBlock('AUDIT QUESTION <em>overview.</em>', a.home.asked));
-    if (has(a.home.notes)) add(hp, block('MY <em>notes.</em>', text(a.home.notes)));
-    const pris = a.home.priorities.filter(p => has(p.t));
-    if (pris.length) add(hp, block('TOP <em>priorities.</em>', pris.map((p, i) => '<div class="ad-ppri"><span class="n">' + (i + 1) + '.</span><div class="ad-ptext">' + p.t + '</div></div>').join('')));
-    if (a.sections.length) add(hp, block('AUDIT <em>sections.</em>', '<ul class="ad-psecs">' + a.sections.map((s, i) => { const pr = prog(s); return '<li>' + pad(i + 1) + ' \u00b7 ' + escH(s.title) + '<span>PAGE ' + pad(i + 2) + (pr.n ? ' \u00b7 ' + pr.d + '/' + pr.n + ' ANSWERED' : '') + '</span></li>'; }).join('') + '</ul>'));
-    add(hp, mapBlock('BIG PICTURE <em>map.</em>', a.home.map));
-    pages.appendChild(hp);
 
-    /* each section */
-    a.sections.forEach((s, i) => {
-      const sp = page(i + 2, 'SECTION ' + pad(i + 1) + ' OF ' + pad(a.sections.length));
-      const pr = prog(s);
-      sp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">' + titleHTML(s.title) + '</div><div class="ad-pmeta">Section ' + pad(i + 1) + (pr.n ? ' \u00b7 ' + pr.d + ' of ' + pr.n + ' answered' : '') + '</div>');
-      if (s.asks.length) add(sp, block('WHAT YOU NEED <em>from me.</em>', s.asks.map((q, j) => '<div class="ad-pq"><span class="n">' + pad(j + 1) + '</span><div class="b"><div class="qrow"><div class="q">' + (q.text || '') + '</div><span class="chip' + (q.done ? ' done' : '') + '">' + (q.done ? 'Answered' : 'Open') + '</span></div>' + (has(q.answer) ? '<div class="a ad-ptext">' + q.answer + '</div>' : '') + '</div></div>').join('')));
-      add(sp, sentBlock('ASK JP <em>audit.</em>', s.sub));
-      add(sp, mapBlock('WMHQ MIND <em>mapping.</em>', s.map));
-      if (has(s.rec)) add(sp, block('ASK JP <em>recommendation.</em>', text(s.rec)));
-      pages.appendChild(sp);
+    /* what goes in the PDF: Home parts start unticked, every section and its parts start ticked */
+    const SEL = { home:{ asked:false, notes:false, pri:false, secs:false, map:false }, secs:{} };
+    a.sections.forEach(s => SEL.secs[s.id] = { on:true, q:true, audit:true, map:true, rec:true });
+    const HOME_PARTS = [['asked', 'Audit question overview', () => has(a.home.asked.text) || a.home.asked.links.length || a.home.asked.imgs.length], ['notes', 'My notes', () => has(a.home.notes)], ['pri', 'Top priorities', () => a.home.priorities.some(p => has(p.t))], ['secs', 'Audit sections list', () => a.sections.length], ['map', 'Big picture map', () => a.home.map && a.home.map.nodes.length > 1]];
+    const SEC_PARTS = [['q', 'Questions and answers', s => s.asks.length], ['audit', 'ASK JP audit', s => has(s.sub.text) || s.sub.links.length || s.sub.imgs.length], ['map', 'WMHQ mind mapping', s => s.map && s.map.nodes.length > 1], ['rec', 'ASK JP recommendation', s => has(s.rec)]];
+    const homeOn = () => HOME_PARTS.some(([k, , f]) => SEL.home[k] && f());
+    const secOn = s => { const P = SEL.secs[s.id]; return P.on && SEC_PARTS.some(([k, , f]) => P[k] && f(s)); };
+    const cb = (path, label, on, empty, cls) => '<label class="ad-pcb' + (cls ? ' ' + cls : '') + (empty ? ' is-empty' : '') + '"><input type="checkbox" data-k="' + path + '"' + (on ? ' checked' : '') + (empty ? ' disabled' : '') + '><span>' + escH(label) + (empty ? ' <i>empty</i>' : '') + '</span></label>';
+    function drawSel() {
+      let h = '<div class="ad-eb">INCLUDE IN PDF</div><div class="ad-psg"><div class="ad-psh">HOME <button data-all="home">' + (HOME_PARTS.every(([k, , f]) => SEL.home[k] || !f()) ? 'None' : 'All') + '</button></div>';
+      HOME_PARTS.forEach(([k, l, f]) => { h += cb('home.' + k, l, SEL.home[k] && f(), !f()); });
+      h += '</div><div class="ad-psg"><div class="ad-psh">AUDIT SECTIONS <button data-all="secs">' + (a.sections.every(s => SEL.secs[s.id].on) ? 'None' : 'All') + '</button></div>';
+      a.sections.forEach((s, i) => {
+        const P = SEL.secs[s.id];
+        h += '<div class="ad-pss">' + cb('sec.' + s.id + '.on', pad(i + 1) + ' \u00b7 ' + (s.title || 'Untitled'), P.on, false, 'sec');
+        if (P.on) h += '<div class="ad-psp">' + SEC_PARTS.map(([k, l, f]) => cb('sec.' + s.id + '.' + k, l, P[k] && f(s), !f(s))).join('') + '</div>';
+        h += '</div>';
+      });
+      selBox.innerHTML = h + '</div>';
+    }
+    selBox.addEventListener('change', e => {
+      const k = e.target.dataset.k; if (!k) return; const v = e.target.checked, parts = k.split('.');
+      if (parts[0] === 'home') SEL.home[parts[1]] = v; else SEL.secs[parts[1]][parts[2]] = v;
+      drawSel(); build();
+    });
+    selBox.addEventListener('click', e => {
+      const b = e.target.closest('[data-all]'); if (!b) return;
+      const on = b.textContent === 'All';
+      if (b.dataset.all === 'home') HOME_PARTS.forEach(([k]) => SEL.home[k] = on); else a.sections.forEach(s => SEL.secs[s.id].on = on);
+      drawSel(); build();
     });
 
+    function build() {
+      pages.innerHTML = ''; maps = []; imgWaits = [];
+      const incSecs = a.sections.filter(secOn), withHome = homeOn();
+      total = incSecs.length + (withHome ? 1 : 0);
+      ov.querySelector('.pcount').textContent = total + ' page' + (total === 1 ? '' : 's');
+      ov.querySelector('[data-p=print]').disabled = !total;
+      if (!total) { pages.innerHTML = '<div class="ad-pnone">Tick at least one part on the left to build the PDF.</div>'; return; }
+      let num = 0;
+      const page = (num, label) => {
+        const p = el('div', 'ad-ppage');
+        p.innerHTML = '<div class="ad-pband"><img src="' + LOGO + '" alt=""><div><div class="bt">WOMAN MASTERY HQ\u2122 \u00b7 AUDIT</div><div class="bh">' + escH((a.type || 'Audit').toUpperCase()) + ' FOR <em>' + escH(a.member || 'you') + '</em></div></div><div class="pg">PAGE ' + pad(num) + ' / ' + pad(total) + '<br>' + escH(label) + '</div></div>';
+        p.body = el('div'); p.appendChild(p.body);
+        p.appendChild(el('footer', 'ad-pfoot', copyHTML()));
+        return p;
+      };
+      const add = (p, b) => { if (b) p.body.appendChild(b); };
+
+
+      /* Home */
+      if (withHome) {
+        const hp = page(++num, 'HOME');
+        hp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">YOUR AUDIT, <em>' + escH(a.member || 'you') + '.</em></div><div class="ad-pmeta">' + escH(a.type || 'Audit') + ' \u00b7 ' + new Date(a.created).toLocaleDateString('en-AU', { day:'numeric', month:'long', year:'numeric' }) + '</div>');
+        if (SEL.home.asked) add(hp, sentBlock('AUDIT QUESTION <em>overview.</em>', a.home.asked));
+        if (SEL.home.notes && has(a.home.notes)) add(hp, block('MY <em>notes.</em>', text(a.home.notes)));
+        const pris = a.home.priorities.filter(p => has(p.t));
+        if (SEL.home.pri && pris.length) add(hp, block('TOP <em>priorities.</em>', pris.map((p, i) => '<div class="ad-ppri"><span class="n">' + (i + 1) + '.</span><div class="ad-ptext">' + p.t + '</div></div>').join('')));
+        if (SEL.home.secs && incSecs.length) add(hp, block('AUDIT <em>sections.</em>', '<ul class="ad-psecs">' + incSecs.map((s, i) => { const pr = prog(s); return '<li>' + pad(a.sections.indexOf(s) + 1) + ' \u00b7 ' + escH(s.title) + '<span>PAGE ' + pad(i + 2) + (pr.n ? ' \u00b7 ' + pr.d + '/' + pr.n + ' ANSWERED' : '') + '</span></li>'; }).join('') + '</ul>'));
+        if (SEL.home.map) add(hp, mapBlock('BIG PICTURE <em>map.</em>', a.home.map));
+        pages.appendChild(hp);
+      }
+
+      /* each ticked section */
+      incSecs.forEach(s => {
+        const i = a.sections.indexOf(s), P = SEL.secs[s.id];
+        const sp = page(++num, 'SECTION ' + pad(i + 1) + ' OF ' + pad(a.sections.length));
+        const pr = prog(s);
+        sp.body.insertAdjacentHTML('beforeend', '<div class="ad-ptitle">' + titleHTML(s.title) + '</div><div class="ad-pmeta">Section ' + pad(i + 1) + (pr.n ? ' \u00b7 ' + pr.d + ' of ' + pr.n + ' answered' : '') + '</div>');
+        if (P.q && s.asks.length) add(sp, block('WHAT YOU NEED <em>from me.</em>', s.asks.map((q, j) => '<div class="ad-pq"><span class="n">' + pad(j + 1) + '</span><div class="b"><div class="qrow"><div class="q">' + (q.text || '') + '</div><span class="chip' + (q.done ? ' done' : '') + '">' + (q.done ? 'Answered' : 'Open') + '</span></div>' + (has(q.answer) ? '<div class="a ad-ptext">' + q.answer + '</div>' : '') + '</div></div>').join('')));
+        if (P.q && s.asks.length) { const pqs = sp.body.lastChild.querySelectorAll('.ad-pq'); s.asks.forEach((q, j) => { if (q.imgs && q.imgs.length && pqs[j]) (pqs[j].querySelector('.b') || pqs[j]).appendChild(imgsEl(q.imgs)); }); }
+        if (P.audit) add(sp, sentBlock('ASK JP <em>audit.</em>', s.sub));
+        if (P.map) add(sp, mapBlock('WMHQ MIND <em>mapping.</em>', s.map));
+        if (P.rec && has(s.rec)) add(sp, block('ASK JP <em>recommendation.</em>', text(s.rec)));
+        pages.appendChild(sp);
+      });
+      maps.forEach(([host, map]) => staticMap(host, map));
+    }
+
     view.appendChild(ov);
-    maps.forEach(([host, map]) => staticMap(host, map));
+    drawSel(); build();
     ov.querySelector('[data-p=close]').onclick = () => ov.remove();
     ov.addEventListener('keydown', e => { if (e.key === 'Escape') ov.remove(); });
     ov.querySelector('[data-p=print]').onclick = async () => {
-      const b = ov.querySelector('[data-p=print]'); b.textContent = 'Preparing\u2026';
+      const b = ov.querySelector('[data-p=print]'); if (!total) return; b.textContent = 'Preparing\u2026';
       await Promise.all(imgWaits);
       if (document.fonts) await document.fonts.ready;
       b.textContent = 'Save as PDF';
