@@ -2976,13 +2976,46 @@
       const f = [...(ev.clipboardData ? ev.clipboardData.files : [])].find(x => x.type.startsWith('image/'));
       ev.preventDefault();
       if (f) return; /* the page-level paste handler files screenshots into her submission */
-      let t = ev.clipboardData.getData('text/plain'); if (opt.single) t = t.replace(/\s*\n\s*/g, ' ');
-      document.execCommand('insertText', false, t);
+      let t;
+      if (opt.rich) t = pasteInto(ev.clipboardData, opt.single);
+      else { t = ev.clipboardData.getData('text/plain'); if (opt.single) t = t.replace(/\s*\n\s*/g, ' '); document.execCommand('insertText', false, t); }
       if (opt.onUrls) { const us = findUrls(t); if (us.length) opt.onUrls(us); }
     });
     e.addEventListener('keydown', ev => { if (ev.key === 'Escape') e.blur(); if (opt.single && ev.key === 'Enter') { ev.preventDefault(); e.blur(); } });
     upd();
     return e;
+  }
+
+  /* copy and paste: words keep their formatting inside the dashboard; anything from outside comes in as plain text */
+  const CLIP_RICH = 'application/x-wmhq-rich', CLIP_MAP = 'application/x-wmhq-map';
+  const cleanClip = h => serAD(new DOMParser().parseFromString(h || '', 'text/html').body).replace(/^\n+|\n+$/g, '');
+  function selHTML(ed) {
+    const r = getSelection().getRangeAt(0); let n = r.commonAncestorContainer; if (n.nodeType === 3) n = n.parentNode;
+    if (!ed.contains(n)) return null;
+    const d = document.createElement('div'); d.append(r.cloneContents());
+    for (; n && n !== ed; n = n.parentNode) { const w = n.cloneNode(false); w.append(...d.childNodes); d.append(w); }
+    return serAD(d);
+  }
+  function pasteInto(dt, single) {
+    let t = dt.getData('text/plain'), h = cleanClip(dt.getData(CLIP_RICH)); if (single) { t = t.replace(/\s*\n\s*/g, ' '); h = h.replace(/\s*\n\s*/g, ' '); }
+    if (h && /<(strong|em|u|s|mark|a)\b/.test(h)) document.execCommand('insertHTML', false, h.replace(/\n/g, '<br>')); else document.execCommand('insertText', false, t);
+    return t;
+  }
+  const isTyping = () => { const a = document.activeElement; return !!a && (a.isContentEditable || /INPUT|TEXTAREA|SELECT/.test(a.tagName)); };
+  ['copy', 'cut'].forEach(type => document.addEventListener(type, e => {
+    if (view.classList.contains('hidden') || !e.clipboardData || document.getElementById('adPrint')) return;
+    if (!isTyping()) return;
+    const ed = document.activeElement.closest('.ad-rte'), s = getSelection();
+    if (!ed || !view.contains(ed) || !s.rangeCount || s.isCollapsed) return;
+    const h = selHTML(ed); if (h == null) return;
+    e.clipboardData.setData('text/plain', s.toString()); e.clipboardData.setData(CLIP_RICH, h); e.preventDefault();
+    if (type === 'cut') document.execCommand('delete');
+  }));
+  /* browsers send no copy event when no words are highlighted, so a map box is copied through a hidden, briefly selected field */
+  function copyVia(fill) {
+    const f = el('textarea'); f.value = ' '; f.style.cssText = 'position:fixed;left:-999px;top:0;opacity:0'; view.appendChild(f); f.focus({ preventScroll:true }); f.select();
+    let ok = false; const on = e => { e.preventDefault(); e.stopImmediatePropagation(); ok = fill(e.clipboardData); };
+    document.addEventListener('copy', on, true); try { document.execCommand('copy'); } catch (_) {} document.removeEventListener('copy', on, true); f.remove(); return ok;
   }
 
   /* highlight: very light yellow; click again on highlighted words to remove it */
@@ -3428,7 +3461,11 @@
     if (view.classList.contains('hidden')) return;
     if (e.target.closest && e.target.closest('.ad-modal')) return;
     const files = [...(e.clipboardData ? e.clipboardData.files : [])].filter(x => x.type.startsWith('image/'));
-    if (!files.length) return;
+    if (!files.length) {
+      const dt = e.clipboardData, m = mapActive || (dt && dt.getData(CLIP_MAP) ? curMap : null);
+      if (dt && m && !isTyping() && !document.getElementById('adPrint') && m.paste(dt)) e.preventDefault();
+      return;
+    }
     const q = (e.target.closest && e.target.closest('.ad-ask')) || (lastAsk && lastAsk.isConnected ? lastAsk : null);
     if (q && q.imgTarget) { e.preventDefault(); q.imgTarget.open(); addImgs(q.imgTarget.holder, files, q.imgTarget.wrap); return; }
     if (!curSub) return;
@@ -3956,7 +3993,7 @@
   document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && present) togglePresent(false); });
 
   /* ---------- keyboard ---------- */
-  document.addEventListener('pointerdown', e => { if (!view.contains(e.target)) return; const m = e.target.closest('.ad-map'); mapActive = m && curMap && curMap.host === m ? curMap : null; }, true);
+  document.addEventListener('pointerdown', e => { if (!view.contains(e.target)) return; const m = e.target.closest('.ad-map'); mapActive = m && curMap && curMap.host === m ? curMap : null; if (m && isTyping() && !document.activeElement.closest('.ad-map')) document.activeElement.blur(); }, true);
   document.addEventListener('keydown', e => {
     if (view.classList.contains('hidden')) return;
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') { e.preventDefault(); e.stopPropagation(); saveNow(); toast('Saved'); return; }
@@ -3980,7 +4017,7 @@
       + '<button class="ad-mb" data-m="undo" title="Undo (\u2318/Ctrl + Z)">Undo</button>'
       + '<button class="ad-mb" data-m="del" title="Delete the selected idea or line (Delete)">Delete</button></div>'
       + '<div class="ad-mapvp"><div class="ad-mapworld"><svg class="ad-mapedges" xmlns="http://www.w3.org/2000/svg"><g transform="translate(20000 20000)"><g class="e"></g><g class="g"></g><g class="t"></g></g></svg><div class="ad-mapnodes"></div></div>'
-      + '<div class="ad-maphint ad-edit">Double-click to add \u00b7 <b>Tab</b> branch \u00b7 <b>Enter</b> sibling \u00b7 drag the dot to connect \u00b7 <b>\u2318/Ctrl + scroll</b> zoom</div>'
+      + '<div class="ad-maphint ad-edit">Double-click to add \u00b7 <b>Tab</b> branch \u00b7 <b>Enter</b> sibling \u00b7 <b>\u2318/Ctrl + C, V</b> copy and paste \u00b7 <b>\u2318/Ctrl + scroll</b> zoom</div>'
       + '<div class="ad-mapzoom"><button data-z="-" title="Zoom out">\u2212</button><span class="zv">100%</span><button data-z="+" title="Zoom in">+</button><button data-z="fit" title="Fit everything">Fit</button><button data-z="full" title="Expand to full screen">\u2922</button></div></div>';
     const vp = host.querySelector('.ad-mapvp'), world = host.querySelector('.ad-mapworld'), nodesEl = host.querySelector('.ad-mapnodes');
     const gE = host.querySelector('g.e'), gG = host.querySelector('g.g'), gT = host.querySelector('g.t'), zv = host.querySelector('.zv');
@@ -4066,7 +4103,7 @@
         else if (ev.key === 'Tab') { ev.preventDefault(); stopEdit(); addChild(id); }
         else if (ev.key === 'Escape') { ev.preventDefault(); stopEdit(); }
       };
-      t.onpaste = ev => { ev.preventDefault(); ev.stopPropagation(); document.execCommand('insertText', false, ev.clipboardData.getData('text/plain')); };
+      t.onpaste = ev => { ev.preventDefault(); ev.stopPropagation(); pasteInto(ev.clipboardData); };
       t.onblur = () => { if (editing === id) stopEdit(); };
     }
     function stopEdit() {
@@ -4276,6 +4313,7 @@
     api.key = e => {
       const k = e.key, mod = e.metaKey || e.ctrlKey;
       if (mod && k.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+      if (mod && !e.shiftKey && !e.altKey && /^[cx]$/i.test(k) && sel) { e.preventDefault(); const cut = k.toLowerCase() === 'x'; if (!copyVia(dt => api.copy(dt, cut))) toast('Your browser blocked copying'); return; }
       if (!sel && selEdge == null) return;
       if (k === 'Tab' && sel) { e.preventDefault(); addChild(sel); }
       else if (k === 'Enter' && sel) { e.preventDefault(); const p = parentOf(sel); if (p) addChild(p); else addFree('', true, byId(sel)); }
@@ -4287,6 +4325,43 @@
         if (k === 'ArrowLeft') n.x -= d; if (k === 'ArrowRight') n.x += d; if (k === 'ArrowUp') n.y -= d; if (k === 'ArrowDown') n.y += d;
         setPos(n); renderEdges(); save();
       }
+    };
+    /* copy a box with everything branching off it; paste lands in the nearest clear space below */
+    api.copy = (dt, cut) => {
+      if (!sel || !byId(sel)) return false;
+      const ids = subtree(sel), ns = [...ids].map(byId).filter(Boolean);
+      dt.setData(CLIP_MAP, JSON.stringify({ n:ns, e:map.edges.filter(x => ids.has(x[0]) && ids.has(x[1])) }));
+      dt.setData('text/plain', ns.map(n => n.t || '').join('\n')); dt.setData(CLIP_RICH, ns.map(n => n.html || escH(n.t || '')).join('\n'));
+      if (cut) { snapshot(); map.nodes = map.nodes.filter(n => !ids.has(n.id)); map.edges = map.edges.filter(x => !ids.has(x[0]) && !ids.has(x[1])); sel = null; renderAll(); save(); }
+      toast((cut ? 'Cut ' : 'Copied ') + (ns.length > 1 ? ns.length + ' boxes' : 'box')); return true;
+    };
+    function dropIn(ns, es, here) {
+      snapshot(); const mine = new Set(ns.map(n => n.id));
+      map.nodes.push(...ns); map.edges.push(...es); renderAll();
+      if (!here) { const dx = snapG((vp.clientWidth / 2 - v.x) / v.k - ns[0].x), dy = snapG((vp.clientHeight / 2 - v.y) / v.k - ns[0].y); ns.forEach(n => { n.x += dx; n.y += dy; }); }
+      const others = map.nodes.filter(n => !mine.has(n.id));
+      const hits = () => ns.some(a => others.some(b => Math.abs(a.x - b.x) < W2(a.id) + W2(b.id) + 14 && Math.abs(a.y - b.y) < H2(a.id) + H2(b.id) + 14));
+      for (let i = 0; i < 500 && hits(); i++) ns.forEach(n => { n.y += GRID; });
+      ns.forEach(setPos); select(ns[0].id); save(); ensureVisible(ns[0]);
+    }
+    api.paste = dt => {
+      let d = null; try { d = JSON.parse(dt.getData(CLIP_MAP) || 'null'); } catch (_) {}
+      if (d && Array.isArray(d.n) && d.n.length) {
+        const ids = {}, num = x => (Number.isFinite(+x) ? +x : 0), here = d.n.some(o => byId(o.id));
+        const ns = d.n.slice(0, 200).map(o => {
+          const n = { id:uid(), x:num(o.x), y:num(o.y), t:String(o.t || ''), c:COLORS.includes(o.c) ? o.c : 'white' }; ids[o.id] = n.id;
+          if (o.html) n.html = cleanClip(String(o.html)); if (o.note) n.note = true;
+          if (o.w) n.w = Math.max(90, num(o.w)); if (o.mh) n.mh = Math.max(36, num(o.mh)); if (/^(left|center|right)$/.test(o.al)) n.al = o.al;
+          return n;
+        });
+        dropIn(ns, (Array.isArray(d.e) ? d.e : []).map(x => [ids[x[0]], ids[x[1]]]).filter(x => x[0] && x[1]), here);
+        toast(ns.length > 1 ? 'Pasted ' + ns.length + ' boxes' : 'Pasted'); return true;
+      }
+      const t = dt.getData('text/plain').replace(/\r/g, '').trim(); if (!t) return false;
+      const h = cleanClip(dt.getData(CLIP_RICH)), n = { id:uid(), x:0, y:0, t, c:'white' }, near = sel && byId(sel);
+      if (/<(strong|em|u|s|mark|a)\b/.test(h)) n.html = h;
+      if (near) { n.x = near.x; n.y = near.y; }
+      dropIn([n], [], !!near); toast('Pasted as a new box'); return true;
     };
     api.addIdea = text => { const root = map.nodes.find(n => n.root); return root ? addChild(root.id, text, false) : addFree(text, false); };
     /* a question with the answer under it; updates the idea if that question is already on the map */
